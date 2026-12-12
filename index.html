@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faltsatz</title>
+<meta name="claude:search" content="Spielbarer Prototyp des Partyspiels Faltsatz (Folded Sentence) für mehrere Spieler an einem Handy. Reihum schreibt jeder ein Wort oder einen Satz auf einen gefalteten, linierten Papierstreifen, ohne den ganzen Text zu sehen; am Ende wird die komische Satzkette aufgedeckt und vorgelesen. Varianten Wort für Wort, Wer-wie-was und Satzkette, Familienmodus mit Wortvorschlägen, Deutsch und Englisch; auch als Online-Raum mit Raum-Code, in dem jeder am eigenen Gerät mitspielt. Ähnlich wie Cadavre exquis, Consequences oder Knickzettel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE party game for adults: playful, tidy, quick to read across a table
+   IDEA a strip torn from a lined school pad, folded after every turn
+   PICTURE the paper strip itself: folded bands, the one visible line, your line
+   COLOUR pad-cover blue ground, white ruled paper, red margin, highlighter yellow
+   TYPE Figtree for the app, Caveat for what players write by hand
+   LAYOUT one centred column up to 600px: top bar, paper strip, controls below; same on phones */
+:root{color-scheme:light dark;--bg:light-dark(#2a3cb0,#0e153d);--on:#fff;--dim:rgba(255,255,255,.78);--paper:light-dark(#fffdf8,#eceef4);--margin:#e5484d;--rule:#cdd8f2;--ink:#1d2340;--pen:#1b2d8f;--hl:#ffe14d;--soft:rgba(255,255,255,.13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:600px;margin:0 auto;padding:14px max(16px,4vw) 6px}
+.logo{font:800 28px/1 Figtree,sans-serif;letter-spacing:-.02em;margin:0}
+.logo small{display:block;font:600 13px/1.3 Figtree,sans-serif;color:var(--dim);letter-spacing:0}
+.lang{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.lang button{min-height:40px;min-width:48px;border:0;border-radius:999px;background:transparent;color:var(--on);font-weight:700;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--hl);color:var(--ink)}
+main{max-width:600px;margin:0 auto;padding:8px max(16px,4vw) 40px}
+h2{font:800 clamp(26px,6vw,34px)/1.08 Figtree,sans-serif;letter-spacing:-.02em;margin:10px 0 14px;text-wrap:balance}
+h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 10px}
+.hint{color:var(--dim);font-size:14px;margin:6px 0 0}
+.paper{position:relative;color:var(--ink);border-radius:6px;padding:12px 16px 14px 54px;background:linear-gradient(90deg,transparent 40px,var(--margin) 40px,var(--margin) 42px,transparent 42px),repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px),var(--paper);box-shadow:0 2px 0 rgba(0,0,0,.18),0 16px 34px rgba(0,0,0,.28)}
+.fold{height:14px;margin:0 -16px 0 -54px;background:linear-gradient(#cfd3e4,#f6f7fb 45%,#bfc4d8);border-block:1px solid #aab0c8}
+.fold+.fold{margin-top:3px}
+.folded{font-size:13px;color:#5b6180;margin:6px 0 2px}
+.hand{font:700 clamp(26px,7vw,32px)/1.25 Caveat,cursive;color:var(--pen);overflow-wrap:anywhere}
+.lbl{font-size:13px;color:#5b6180;margin:10px 0 2px}
+.write{width:100%;font:700 clamp(26px,7vw,32px)/1.3 Caveat,cursive;color:var(--pen);border:0;border-bottom:2px dashed #8d97c4;background:transparent;padding:4px 2px;outline:none}
+.write:focus{border-bottom-color:var(--pen)}
+.err{color:#c0262d;font-size:14px;min-height:20px;margin:4px 0 0}
+.btn{min-height:48px;border-radius:999px;border:0;font-weight:800;font-size:17px;padding:0 22px;cursor:pointer}
+.main{background:var(--hl);color:var(--ink)}
+.ghost{background:var(--soft);color:var(--on)}
+.paper .ghost{background:#e8ebf7;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--pen);background:#fff;color:var(--pen);font:700 23px/1 Caveat,cursive;cursor:pointer}
+.chip:hover{background:#eef1ff}
+</style>
+<header class="top">
+  <h1 class="logo" id="logo">Faltsatz<small id="sub">Prototyp · lokaler Modus</small></h1>
+  <div class="lang" role="group" aria-label="Sprache">
+    <button id="l-de" data-lang="de" aria-pressed="true">DE</button>
+    <button id="l-en" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<style>
+.vars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.var{background:var(--soft);border:2px solid transparent;border-radius:14px;padding:12px;color:var(--on);text-align:left;cursor:pointer}
+.var b{display:block;font-size:16px}
+.var span{display:block;font-size:13px;color:var(--dim);line-height:1.35;margin-top:4px}
+.var[aria-pressed=true]{border-color:var(--hl);background:rgba(255,225,77,.18)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.name{flex:1;height:46px;border-radius:10px;border:0;padding:0 12px;font-size:16px;background:#fff;color:var(--ink)}
+.tog{height:46px;min-width:64px;border-radius:10px;border:0;background:var(--soft);color:var(--on);font-weight:700;font-size:14px;cursor:pointer}
+.tog[aria-pressed=true]{background:var(--hl);color:var(--ink)}
+.x{height:46px;width:46px;border-radius:10px;border:0;background:transparent;color:var(--dim);font-size:22px;cursor:pointer}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px}
+.set{background:var(--soft);border-radius:12px;padding:10px 12px}
+.set label{display:block;font-size:14px;color:var(--dim)}
+.set output{font-weight:800;font-size:18px}
+.set input[type=range]{width:100%;accent-color:var(--hl);height:32px}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;min-height:40px;border-radius:999px;border:0;background:rgba(255,255,255,.12);color:var(--on);font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--hl);color:var(--ink)}
+.arch{display:grid;gap:10px}
+.arch .paper{padding-top:8px;padding-bottom:10px}
+.arch .hand{font-size:24px}
+.tag{font-size:12px;color:#5b6180}
+.pass{text-align:center;padding:24px 16px 28px}
+.pass .hand{font-size:clamp(44px,13vw,64px);line-height:1.1;margin:6px 0 14px}
+.prog{display:flex;justify-content:space-between;color:var(--dim);font-size:14px;margin-bottom:10px}
+.line{max-height:0;opacity:0;overflow:hidden;transition:max-height .55s ease,opacity .55s ease}
+.line.open{max-height:260px;opacity:1}
+.who{font-size:13px;color:#5b6180}
+.story{font:700 clamp(28px,7.5vw,36px)/1.25 Caveat,cursive;color:var(--pen);margin:4px 0 0;overflow-wrap:anywhere}
+.note{color:var(--dim);font-size:13px;margin-top:22px}
+.mode{margin:6px 0 4px}
+.codebox{text-align:center;background:var(--soft);border-radius:16px;padding:14px 16px 16px;margin-top:6px}
+.codebox .lbl{color:var(--dim)}
+.code{font:800 clamp(44px,14vw,64px)/1 Figtree,sans-serif;letter-spacing:.18em;color:var(--hl);margin:4px 0 8px}
+.plist{display:grid;gap:6px}
+.pl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--soft);border-radius:10px;padding:8px 12px;min-height:46px}
+.pn{font-weight:700}
+.pt{font-size:12px;background:rgba(255,255,255,.18);border-radius:999px;padding:2px 8px}
+.pt.kid{background:var(--hl);color:var(--ink)}
+.tog.sm{height:36px;min-width:56px;margin-left:auto}
+.codein{text-transform:uppercase;letter-spacing:.2em;font-weight:800;max-width:10em}
+.btn[disabled]{opacity:.5}
+
+@media(max-width:440px){.vars{grid-template-columns:minmax(0,1fr)}.var span{display:inline;margin-left:6px}}
+</style>
+<style>
+.fam{background:rgba(255,225,77,.18);border-left:4px solid var(--hl);border-radius:8px;padding:8px 12px;font-size:14px;margin:4px 0 0}
+.slot{font:800 18px/1.3 Figtree,sans-serif;color:var(--ink);margin:6px 0 0}
+.ex{font-size:14px;color:#5b6180;margin:2px 0 4px}
+.ex b{font:700 21px/1 Caveat,cursive;color:var(--pen)}
+.big .story{font-size:clamp(34px,9vw,48px);line-height:1.2}
+.notice{font-size:14px;color:#5b6180;margin:0 0 8px}
+</style>
+<main id="app" aria-live="polite"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
+<script>
+{
+const T={
+de:{sub:'Prototyp · lokaler Modus',pick:'Was spielen wir?',players:'Wer spielt mit?',sample:'Beispielnamen, einfach überschreiben.',add:'Spieler hinzufügen',kid:'Kind',namePh:'Name',settings:'Einstellungen',size:'Satzlänge',sizes:['Kurz','Mittel','Lang','Zufall'],rounds:'Runden',names:'Namen beim Aufdecken',show:'Anzeigen',hide:'Verbergen',start:'Spiel starten',need:'Mindestens zwei Spieler mit Namen.',archive:'Ruhmeshalle auf diesem Gerät',example:'Beispiel',
+fam:'Familienrunde: Weil ein Kind mitspielt, wählen alle aus kindgerechten Vorschlägen. Niemand tippt frei.',
+v:{wfw:['Wort für Wort','Satzbausteine nach Vorgabe.'],www:['Wer-wie-was','8 Fragen, eine Geschichte.'],chain:['Satzkette','Jeder schreibt einen Satz.']},
+passTo:'Handy weitergeben an',ready:n=>`Ich bin ${n}, los`,turn:'Zug',piece:'Baustein',of:'von',first:'Du fängst an. Niemand hat vorher geschrieben.',seen:'Das sieht man noch (jedes zweite Wort zensiert):',foldedN:n=>`${n} Zeile${n==1?'':'n'} gefaltet`,wanted:'Gesucht:',eg:'Beispiel:',oneSent:'Schreib einen Satz, der darauf folgen könnte',startSent:'Schreib den ersten Satz der Geschichte',fold:'Falten und weitergeben',pick:'Tipp einen Vorschlag an',more:'Andere Vorschläge',errEmpty:'Erst etwas schreiben.',
+reveal:'Aufdecken',next:'Weiter entfalten',all:'Alles aufdecken',result:'Euer Faltsatz',speak:'Vorlesen',big:'Großansicht',close:'Zurück',noTTS:'Die Sprachausgabe startet in dieser Ansicht nicht. Lies den Faltsatz hier groß vor:',copy:'Kopieren',copied:'Kopiert',again:'Nochmal, gleiche Runde',home:'Zur Startseite',
+SL:{person:['Person oder Name','Oma Erna'],verb:['Tunwort in er/sie-Form','tanzt'],adv:['Wie? (Adverb)','heimlich'],place:['Wo? Mit in, im, auf …','im Keller'],time:['Wann?','am Montag'],adj:['Eigenschaft in Grundform','müde'],excl:['Ausruf','Hurra!']},
+TPL:[{"s": ["time", "verb", "person", "adv", "place"], "p": "{0} {1} {2} {3} {4}."}, {"s": ["person", "verb", "place", "time", "adj"], "p": "{0} {1} {2}, denn {3} ist alles {4}."}, {"s": ["person", "verb", "adv", "person", "excl"], "p": "{0} {1} {2}, bis {3} „{4}“ ruft."}, {"s": ["time", "verb", "person", "place", "excl"], "p": "{0} {1} {2} {3} und ruft: „{4}“"}, {"s": ["person", "adj", "adj", "verb", "time", "place"], "p": "{0} ist {1}, {2} und {3} {4} {5}."}, {"s": ["person", "verb", "adv", "place", "person", "adj"], "p": "{0} {1} {2} {3}, weil {4} {5} ist."}, {"s": ["person", "verb", "place", "person", "adv", "verb"], "p": "{0} {1} {2}, während {3} {4} {5}."}, {"s": ["place", "verb", "person", "adv", "person", "adj"], "p": "{0} {1} {2} {3}, denn {4} ist {5}."}, {"s": ["person", "person", "adj", "verb", "person", "place"], "p": "{0} und {1} sind {2}, also {3} {4} {5}."}, {"s": ["excl", "person", "place", "person", "adv", "verb"], "p": "„{0}“, ruft {1} {2}, als {3} {4} {5}."}, {"s": ["time", "person", "adj", "verb", "adv", "place"], "p": "{0} ist {1} {2} und {3} {4} {5}."}, {"s": ["excl", "verb", "person", "place", "verb", "person", "adv"], "p": "{0} Erst {1} {2} {3}, dann {4} {5} {6}."}, {"s": ["excl", "time", "verb", "person", "place", "person", "verb", "adv"], "p": "{0} {1c} {2} {3} {4} und {5} {6} {7}."}, {"s": ["person", "verb", "adv", "place", "time", "verb", "person", "place"], "p": "{0} {1} {2} {3}, und {4} {5} {6} {7}."}, {"s": ["time", "verb", "person", "place", "person", "adv", "place", "verb"], "p": "{0} {1} {2} {3}, weil {4} {5} {6} {7}."}, {"s": ["person", "adj", "person", "adj", "person", "verb", "adv", "place"], "p": "{0} ist {1}, {2} ist {3}, und {4} {5} {6} {7}."}],
+Q:[['Wer?','Person oder Name','Oma Erna',40],['Wen traf diese Person?','Mit den, die, einen …','den Postboten',40],['Wo?','Ort mit in, im, auf …','im Baumarkt',40],['Was trug die erste Person?','Mit einen, eine …','einen Taucheranzug',40],['Was sagte sie?','Kurzer Satz','Ich habe Hunger!',80],['Was kam als Antwort?','Kurzer Satz','Ich auch!',80],['Was geschah dann?','Kurzer Satz mit sie','sie aßen Eis',80],['Was sagte die Welt dazu?','Kurzer Ausruf','Typisch!',40]],
+story:a=>`${a[0]} traf ${a[1]} ${a[2]}. ${a[0]} trug ${a[3]} und sagte: „${a[4]}“ Die Antwort: „${a[5]}“ Was dann geschah: ${a[6]}. Und die Welt sagte: „${a[7]}“`},
+en:{sub:'Prototype · local mode',pick:'What are we playing?',players:'Who is playing?',sample:'Sample names, just type over them.',add:'Add player',kid:'Kid',namePh:'Name',settings:'Settings',size:'Sentence length',sizes:['Short','Medium','Long','Random'],rounds:'Rounds',names:'Names when revealing',show:'Show',hide:'Hide',start:'Start game',need:'At least two players with names.',archive:'Hall of fame on this device',example:'Example',
+fam:'Family round: because a kid is playing, everyone picks from kid-friendly suggestions. Nobody types freely.',
+v:{wfw:['Word by word','Fill sentence slots.'],www:['Consequences','8 questions, one story.'],chain:['Sentence chain','Everyone writes a sentence.']},
+passTo:'Pass the phone to',ready:n=>`I am ${n}, go`,turn:'Turn',piece:'Slot',of:'of',first:'You start. Nobody has written yet.',seen:'Still visible (every other word censored):',foldedN:n=>`${n} line${n==1?'':'s'} folded`,wanted:'Wanted:',eg:'Example:',oneSent:'Write a sentence that could come next',startSent:'Write the first sentence of the story',fold:'Fold and pass on',pick:'Tap a suggestion',more:'Other suggestions',errEmpty:'Write something first.',
+reveal:'Reveal',next:'Unfold more',all:'Reveal all',result:'Your folded sentence',speak:'Read aloud',big:'Large view',close:'Back',noTTS:'Speech output does not start in this view. Read your folded sentence aloud from here:',copy:'Copy',copied:'Copied',again:'Again, same players',home:'Back to start',
+SL:{person:['Person or name','Grandma Edna'],verb:['Doing word, he/she form','dances'],adv:['How? (adverb)','secretly'],place:['Where? With in, at, on …','in the cellar'],time:['When?','on Monday'],adj:['Describing word','sleepy'],excl:['Exclamation','Hooray!']},
+TPL:[{"s": ["time", "person", "verb", "adv", "place"], "p": "{0} {1} {2} {3} {4}."}, {"s": ["person", "verb", "place", "time", "adj"], "p": "{0} {1} {2}, for {3} everything is {4}."}, {"s": ["person", "verb", "adv", "person", "excl"], "p": "{0} {1} {2} until {3} shouts “{4}”"}, {"s": ["time", "person", "verb", "place", "excl"], "p": "{0} {1} {2} {3} and shouts: “{4}”"}, {"s": ["person", "adj", "adj", "verb", "time", "place"], "p": "{0} is {1}, {2} and {3} {4} {5}."}, {"s": ["person", "verb", "adv", "place", "person", "adj"], "p": "{0} {1} {2} {3} because {4} is {5}."}, {"s": ["person", "verb", "place", "person", "verb", "adv"], "p": "{0} {1} {2} while {3} {4} {5}."}, {"s": ["place", "person", "verb", "adv", "person", "adj"], "p": "{0} {1} {2} {3}, for {4} is {5}."}, {"s": ["person", "person", "adj", "person", "verb", "place"], "p": "{0} and {1} are {2}, so {3} {4} {5}."}, {"s": ["excl", "person", "place", "person", "verb", "adv"], "p": "“{0}” shouts {1} {2} as {3} {4} {5}."}, {"s": ["time", "person", "adj", "verb", "adv", "place"], "p": "{0} {1} is {2} and {3} {4} {5}."}, {"s": ["excl", "person", "verb", "place", "person", "verb", "adv"], "p": "{0} First {1} {2} {3}, then {4} {5} {6}."}, {"s": ["excl", "time", "person", "verb", "place", "person", "verb", "adv"], "p": "{0} {1c} {2} {3} {4} and {5} {6} {7}."}, {"s": ["person", "verb", "adv", "place", "time", "person", "verb", "place"], "p": "{0} {1} {2} {3}, and {4} {5} {6} {7}."}, {"s": ["time", "person", "verb", "place", "person", "verb", "adv", "place"], "p": "{0} {1} {2} {3} because {4} {5} {6} {7}."}, {"s": ["person", "adj", "person", "adj", "person", "verb", "adv", "place"], "p": "{0} is {1}, {2} is {3}, and {4} {5} {6} {7}."}],
+Q:[['Who?','Person or name','Grandma Edna',40],['Whom did they meet?','With the, a …','the postman',40],['Where?','Place with in, at, on …','at the hardware store',40],['What was the first one wearing?','With a, an …','a diving suit',40],['What did they say?','Short sentence','I am hungry!',80],['What was the reply?','Short sentence','Me too!',80],['What happened next?','Short sentence with they','they ate ice cream',80],['What did the world say?','Short exclamation','Typical!',40]],
+story:a=>`${a[0]} met ${a[1]} ${a[2]}. ${a[0]} was wearing ${a[3]} and said: “${a[4]}” The reply: “${a[5]}” What happened next: ${a[6]}. And the world said: “${a[7]}”`}
+};
+const SIZE=[[5],[6],[7,8],[5,6,7,8]];
+const fill=(p,a)=>p.replace(/\{(\d)(c?)\}/g,(m,i,c)=>c?cap(a[+i]):a[+i]);
+const KID={"de": {"person": ["Oma Erna", "Opa Fritz", "Tante Trude", "Onkel Klaus", "Kapitän Keks", "der Weihnachtsmann", "die Zahnfee", "der Osterhase", "ein Pinguin", "ein Dino", "eine Hexe", "ein Roboter", "ein Pirat", "eine Prinzessin", "ein Ritter", "ein Einhorn", "ein Drache", "eine Kuh", "ein Känguru", "ein Schneemann", "ein Astronaut", "eine Giraffe", "der Hausmeister", "die Lehrerin", "ein Gespenst", "ein Zauberer", "ein Faultier", "eine Ente", "ein Feuerwehrmann", "eine Meerjungfrau"], "verb": ["tanzt", "singt", "schläft", "rennt", "hüpft", "kichert", "niest", "jongliert", "schnarcht", "pfeift", "gähnt", "schwimmt", "fliegt", "krabbelt", "zaubert", "turnt", "kocht", "lacht", "flüstert", "brüllt", "quiekt", "watschelt", "galoppiert", "wackelt", "rappt", "strickt", "rülpst", "trommelt", "zittert", "kuschelt"], "adv": ["heimlich", "laut", "leise", "langsam", "schnell", "rückwärts", "fröhlich", "im Kreis", "auf einem Bein", "mit Sonnenbrille", "verkehrt herum", "ganz vorsichtig", "wie verrückt", "im Schlafanzug", "mit Gummistiefeln", "schief", "kopfüber", "mit Musik", "im Takt", "ohne Pause", "mit Begeisterung", "wie ein Huhn", "nur ein bisschen", "unheimlich schnell", "mit geschlossenen Augen"], "place": ["im Keller", "auf dem Mond", "unter dem Bett", "im Supermarkt", "auf dem Dach", "im Zoo", "im Schwimmbad", "in der Badewanne", "auf dem Spielplatz", "im Kühlschrank", "auf einer Torte", "im Wald", "auf dem Bauernhof", "in der Schule", "im Bus", "auf dem Sofa", "im Schnee", "am Strand", "im Weltall", "in einer Höhle", "auf einem Baum", "im Garten", "in der Küche", "auf dem Klo", "im Kino", "auf dem Marktplatz", "in einer Seifenblase", "im Turnbeutel", "auf einer Wolke", "im Fahrstuhl"], "time": ["am Montag", "um Mitternacht", "an Weihnachten", "beim Frühstück", "im Urlaub", "gestern", "heute früh", "am Wochenende", "an Ostern", "im Winter", "im Sommer", "beim Zähneputzen", "in der Pause", "um drei Uhr nachts", "an Silvester", "nach dem Mittagessen", "jeden Dienstag", "am Geburtstag", "beim Abendessen", "im Morgengrauen", "kurz vor dem Schlafengehen", "nach der Schule", "bei Vollmond", "am Sonntagmorgen"], "adj": ["müde", "grün", "kitzelig", "riesig", "winzig", "klebrig", "fröhlich", "wackelig", "frech", "mutig", "hungrig", "verliebt", "glitzernd", "matschig", "schläfrig", "quietschbunt", "flauschig", "stinkig", "kugelrund", "zappelig", "neugierig", "schüchtern", "durstig", "verrückt", "nass", "eiskalt", "gestreift", "kariert", "unsichtbar", "schwindelig"], "excl": ["Hurra!", "Hatschi!", "Oje!", "Juhu!", "Hilfe!", "Lecker!", "Huch!", "Igitt!", "Wow!", "Autsch!", "Hoppla!", "Bravo!", "Prost!", "Tschüss!", "Abrakadabra!", "Kikeriki!", "Pssst!", "Ätsch!", "Na sowas!", "Ahoi!"], "www": [["Oma Erna", "Opa Fritz", "Tante Trude", "Onkel Klaus", "Kapitän Keks", "der Weihnachtsmann", "die Zahnfee", "der Osterhase", "ein Pinguin", "ein Dino", "eine Hexe", "ein Roboter", "ein Pirat", "eine Prinzessin", "ein Ritter", "ein Einhorn", "ein Drache", "eine Kuh", "ein Känguru", "ein Schneemann", "ein Astronaut", "eine Giraffe", "der Hausmeister", "die Lehrerin", "ein Gespenst", "ein Zauberer", "ein Faultier", "eine Ente", "ein Feuerwehrmann", "eine Meerjungfrau"], ["Opa Fritz", "Tante Trude", "Onkel Klaus", "Kapitän Keks", "den Weihnachtsmann", "die Zahnfee", "den Osterhasen", "einen Pinguin", "einen Dino", "eine Hexe", "einen Roboter", "einen Piraten", "eine Prinzessin", "einen Ritter", "ein Einhorn", "einen Drachen", "eine Kuh", "ein Känguru", "einen Schneemann", "einen Astronauten", "eine Giraffe", "den Hausmeister", "die Lehrerin", "ein Gespenst"], ["im Keller", "auf dem Mond", "unter dem Bett", "im Supermarkt", "auf dem Dach", "im Zoo", "im Schwimmbad", "in der Badewanne", "auf dem Spielplatz", "im Kühlschrank", "auf einer Torte", "im Wald", "auf dem Bauernhof", "in der Schule", "im Bus", "auf dem Sofa", "im Schnee", "am Strand", "im Weltall", "in einer Höhle", "auf einem Baum", "im Garten", "in der Küche", "auf dem Klo", "im Kino", "auf dem Marktplatz", "in einer Seifenblase", "im Turnbeutel", "auf einer Wolke", "im Fahrstuhl"], ["einen Topf als Hut", "Gummistiefel", "einen Schlafanzug", "eine Krone", "Taucherflossen", "einen Umhang", "eine Taucherbrille", "Socken an den Händen", "ein Tutu", "einen Bademantel", "eine Clownsnase", "Hasenohren", "einen Ritterhelm", "ein Bananenkostüm", "eine Lichterkette", "Skischuhe", "einen Regenmantel", "eine Sonnenbrille", "einen Zylinder", "eine Schwimmweste"], ["Hallo, Banane!", "Ich kann fliegen!", "Wo ist mein Keks?", "Hatschi!", "Ich bin der König!", "Wer hat gepupst?", "Ich habe Hunger!", "Mir ist langweilig.", "Wo ist das Klo?", "Ich will Pizza!", "Kannst du tanzen?", "Ich habe einen Plan.", "Hast du meine Socke gesehen?", "Ich bin unsichtbar!", "Lass uns Eis essen!", "Mein Hamster kann sprechen.", "Ich bin müde.", "Achtung, Dino!", "Das ist mein Platz!", "Komm, wir hüpfen!"], ["Ich auch!", "Nein, danke.", "Wie bitte?", "Super Idee!", "Das war ich nicht!", "Pssst!", "Na klar!", "Niemals!", "Vielleicht morgen.", "Ich frag meine Mama.", "Juhu!", "Bist du sicher?", "Ich hab keine Zeit.", "Nur wenn ich mitdarf.", "Oje, oje!", "Das ist ja lustig!", "Später vielleicht.", "Okay, aber leise.", "Ich bin dabei!", "Gähn."], ["sie tanzten Polka", "sie aßen Eis", "alles wurde rosa", "sie flogen weg", "sie bauten eine Burg", "sie schliefen ein", "sie gründeten eine Band", "sie fuhren Achterbahn", "sie backten einen Riesenkuchen", "sie spielten Verstecken", "sie wurden beste Freunde", "sie sangen ein Lied", "sie zogen auf den Mond", "sie lachten drei Tage lang", "sie bekamen Schluckauf", "sie fingen einen Fisch", "sie machten eine Kissenschlacht", "sie fanden einen Schatz", "sie malten das Haus bunt an", "sie hüpften auf dem Trampolin"], ["Bravo!", "Typisch!", "Wie bitte?", "Nochmal!", "Das gibt es doch nicht!", "Endlich!", "Juhu!", "Oje!", "Na so was!", "Wie schön!", "Zugabe!", "Ach du Schreck!", "Toll!", "Das will ich auch!", "Unglaublich!", "Hihi!", "Wahnsinn!", "Pfui!", "Gute Nacht!", "Hurra!"]], "chain": ["Dann kam ein Drache vorbei.", "Plötzlich regnete es Spaghetti.", "Alle mussten laut lachen.", "Der Hund konnte auf einmal sprechen.", "Danach gingen alle schlafen.", "Ein Ufo landete im Garten.", "Die Oma fuhr Skateboard.", "Zum Glück gab es Pfannkuchen.", "Auf einmal ging das Licht aus.", "Ein Pinguin klingelte an der Tür.", "Der Kühlschrank fing an zu singen.", "Alle bekamen grüne Haare.", "Dann fiel der Mond ins Wasser.", "Ein Zauberer verwandelte alles in Wackelpudding.", "Die Katze bestellte eine Pizza.", "Niemand fand die Schuhe wieder.", "Der Bus fuhr plötzlich rückwärts.", "Es schneite mitten im Sommer.", "Ein Riesenkeks rollte die Straße hinunter.", "Am Ende tanzten alle im Kreis."]}, "en": {"person": ["Grandma Edna", "Grandpa Fred", "Aunt Trudy", "Uncle Klaus", "Captain Cookie", "Santa", "the tooth fairy", "the Easter bunny", "a penguin", "a dinosaur", "a witch", "a robot", "a pirate", "a princess", "a knight", "a unicorn", "a dragon", "a cow", "a kangaroo", "a snowman", "an astronaut", "a giraffe", "the caretaker", "the teacher", "a ghost", "a wizard", "a sloth", "a duck", "a firefighter", "a mermaid"], "verb": ["dances", "sings", "sleeps", "runs", "hops", "giggles", "sneezes", "juggles", "snores", "whistles", "yawns", "swims", "flies", "crawls", "does magic", "does cartwheels", "cooks", "laughs", "whispers", "roars", "squeaks", "waddles", "gallops", "wobbles", "raps", "knits", "burps", "drums", "shivers", "cuddles"], "adv": ["secretly", "loudly", "quietly", "slowly", "quickly", "backwards", "happily", "in circles", "on one leg", "in sunglasses", "upside down", "very carefully", "like crazy", "in pyjamas", "in rubber boots", "crookedly", "head first", "to music", "in time", "without a break", "with great enthusiasm", "like a chicken", "just a little", "incredibly fast", "with closed eyes"], "place": ["in the cellar", "on the moon", "under the bed", "at the supermarket", "on the roof", "at the zoo", "at the pool", "in the bathtub", "at the playground", "in the fridge", "on a cake", "in the forest", "on the farm", "at school", "on the bus", "on the sofa", "in the snow", "on the beach", "in space", "in a cave", "up a tree", "in the garden", "in the kitchen", "on the toilet", "at the cinema", "in the market square", "in a soap bubble", "in a gym bag", "on a cloud", "in the lift"], "time": ["on Monday", "at midnight", "at Christmas", "at breakfast", "on holiday", "yesterday", "early this morning", "at the weekend", "at Easter", "in winter", "in summer", "while brushing teeth", "at break time", "at three in the morning", "on New Year's Eve", "after lunch", "every Tuesday", "on a birthday", "at dinner", "at dawn", "just before bedtime", "after school", "at full moon", "on Sunday morning"], "adj": ["sleepy", "green", "ticklish", "huge", "tiny", "sticky", "cheerful", "wobbly", "cheeky", "brave", "hungry", "in love", "sparkly", "muddy", "drowsy", "colourful", "fluffy", "smelly", "round as a ball", "fidgety", "curious", "shy", "thirsty", "crazy", "wet", "ice cold", "striped", "checked", "invisible", "dizzy"], "excl": ["Hooray!", "Achoo!", "Oh dear!", "Yippee!", "Help!", "Yummy!", "Whoops!", "Yuck!", "Wow!", "Ouch!", "Oopsie!", "Bravo!", "Cheers!", "Bye!", "Abracadabra!", "Cock-a-doodle-doo!", "Shhh!", "Nah-nah!", "Well I never!", "Ahoy!"], "www": [["Grandma Edna", "Grandpa Fred", "Aunt Trudy", "Uncle Klaus", "Captain Cookie", "Santa", "the tooth fairy", "the Easter bunny", "a penguin", "a dinosaur", "a witch", "a robot", "a pirate", "a princess", "a knight", "a unicorn", "a dragon", "a cow", "a kangaroo", "a snowman", "an astronaut", "a giraffe", "the caretaker", "the teacher", "a ghost", "a wizard", "a sloth", "a duck", "a firefighter", "a mermaid"], ["Grandma Edna", "Grandpa Fred", "Aunt Trudy", "Uncle Klaus", "Captain Cookie", "Santa", "the tooth fairy", "the Easter bunny", "a penguin", "a dinosaur", "a witch", "a robot", "a pirate", "a princess", "a knight", "a unicorn", "a dragon", "a cow", "a kangaroo", "a snowman", "an astronaut", "a giraffe", "the caretaker", "the teacher", "a ghost", "a wizard", "a sloth", "a duck", "a firefighter", "a mermaid"], ["in the cellar", "on the moon", "under the bed", "at the supermarket", "on the roof", "at the zoo", "at the pool", "in the bathtub", "at the playground", "in the fridge", "on a cake", "in the forest", "on the farm", "at school", "on the bus", "on the sofa", "in the snow", "on the beach", "in space", "in a cave", "up a tree", "in the garden", "in the kitchen", "on the toilet", "at the cinema", "in the market square", "in a soap bubble", "in a gym bag", "on a cloud", "in the lift"], ["a pot as a hat", "rubber boots", "pyjamas", "a crown", "flippers", "a cape", "swimming goggles", "socks on their hands", "a tutu", "a bathrobe", "a clown nose", "bunny ears", "a knight's helmet", "a banana costume", "fairy lights", "ski boots", "a raincoat", "sunglasses", "a top hat", "a life jacket"], ["Hello, banana!", "I can fly!", "Where is my cookie?", "Achoo!", "I am the king!", "Who tooted?", "I am hungry!", "I am bored.", "Where is the loo?", "I want pizza!", "Can you dance?", "I have a plan.", "Have you seen my sock?", "I am invisible!", "Let's eat ice cream!", "My hamster can talk.", "I am tired.", "Watch out, dinosaur!", "That is my seat!", "Come on, let's hop!"], ["Me too!", "No, thanks.", "Pardon?", "Great idea!", "It was not me!", "Shhh!", "Of course!", "Never!", "Maybe tomorrow.", "I'll ask my mum.", "Yippee!", "Are you sure?", "I have no time.", "Only if I can come.", "Oh dear, oh dear!", "That's funny!", "Maybe later.", "Okay, but quietly.", "Count me in!", "Yawn."], ["they danced a polka", "they ate ice cream", "everything turned pink", "they flew away", "they built a castle", "they fell asleep", "they started a band", "they rode a roller coaster", "they baked a giant cake", "they played hide and seek", "they became best friends", "they sang a song", "they moved to the moon", "they laughed for three days", "they got hiccups", "they caught a fish", "they had a pillow fight", "they found a treasure", "they painted the house in bright colours", "they bounced on a trampoline"], ["Bravo!", "Typical!", "Pardon?", "Again!", "No way!", "Finally!", "Yippee!", "Oh dear!", "Well I never!", "How lovely!", "Encore!", "Goodness me!", "Great!", "I want that too!", "Unbelievable!", "Hee hee!", "Amazing!", "Yuck!", "Good night!", "Hooray!"]], "chain": ["Then a dragon walked by.", "Suddenly it rained spaghetti.", "Everyone laughed out loud.", "The dog could suddenly talk.", "After that, everyone went to bed.", "A UFO landed in the garden.", "Grandma rode a skateboard.", "Luckily there were pancakes.", "Suddenly the lights went out.", "A penguin rang the doorbell.", "The fridge started to sing.", "Everyone got green hair.", "Then the moon fell into the water.", "A wizard turned everything into jelly.", "The cat ordered a pizza.", "Nobody ever found the shoes again.", "The bus suddenly drove backwards.", "It snowed in the middle of summer.", "A giant cookie rolled down the street.", "In the end everyone danced in a circle."]}};
+const SAMPLE={de:[{v:'wfw',text:'Am Montag tanzt Oma Erna heimlich im Keller.',ex:1},{v:'www',text:'Oma Erna traf den Postboten im Baumarkt. Oma Erna trug einen Taucheranzug und sagte: „Ich habe Hunger!“ Die Antwort: „Ich auch!“ Was dann geschah: sie aßen Eis. Und die Welt sagte: „Typisch!“',ex:1}],
+en:[{v:'wfw',text:'On Monday Grandma Edna dances secretly in the cellar.',ex:1},{v:'www',text:'Grandma Edna met the postman at the hardware store. Grandma Edna was wearing a diving suit and said: “I am hungry!” The reply: “Me too!” What happened next: they ate ice cream. And the world said: “Typical!”',ex:1}]};
+/* ---------- Supabase-Zugang (Publishable Key darf öffentlich sein) ---------- */
+const SB_URL='';
+const SB_KEY='';
+function makeDb(){if(!SB_URL||!SB_KEY||!window.supabase)return null;
+  const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+  const snap=(id,v)=>({id,exists:!!v,data:()=>v||undefined,metadata:{fromCache:false}});
+  const parse=p=>{const s=p.split('/');return s.length===2?{t:'rooms',room:s[1]}:{t:s[2],room:s[1],id:s[3]};};
+  const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k];}return a;};
+  async function read(q){const r=q.t==='rooms'?await sb.from('rooms').select('data').eq('code',q.room).maybeSingle():await sb.from(q.t).select('data').eq('room',q.room).eq('id',q.id).maybeSingle();if(r.error)throw r.error;return r.data?r.data.data:null;}
+  async function write(q,data){const r=q.t==='rooms'?await sb.from('rooms').upsert({code:q.room,data,updated_at:new Date().toISOString()}):await sb.from(q.t).upsert({room:q.room,id:q.id,data});if(r.error)throw r.error;}
+  const live=(name,specs,pull)=>{let ch=sb.channel(name+'-'+Math.random().toString(36).slice(2));for(const s of specs)ch=ch.on('postgres_changes',s,()=>pull());ch.subscribe();const iv=setInterval(pull,5000);return()=>{clearInterval(iv);try{sb.removeChannel(ch);}catch(e){}};};
+  return{
+    doc(path){const q=parse(path);return{
+      get:async()=>snap(q.id||q.room,await read(q)),
+      set:async d=>write(q,JSON.parse(JSON.stringify(d))),
+      update:async d=>{const cur=await read(q);if(!cur)throw{code:'invalid_argument'};await write(q,merge(JSON.parse(JSON.stringify(cur)),JSON.parse(JSON.stringify(d))));},
+      delete:async()=>{const r=q.t==='rooms'?await sb.from('rooms').delete().eq('code',q.room):await sb.from(q.t).delete().eq('room',q.room).eq('id',q.id);if(r.error)throw r.error;},
+      onSnapshot(next,err){let alive=true;const pull=async()=>{try{const v=await read(q);if(alive)next(snap(q.room,v));}catch(e){}};pull();
+        const stop=live('room',[{event:'*',schema:'public',table:'rooms',filter:'code=eq.'+q.room}],pull);return()=>{alive=false;stop();};}};},
+    collection(path){const s=path.split('/'),t=s[2],room=s[1];return{
+      onSnapshot(next,err){let alive=true;const pull=async()=>{try{const r=await sb.from(t).select('id,data').eq('room',room).order('id');if(r.error)throw r.error;if(alive)next({docs:r.data.map(x=>snap(x.id,x.data)),size:r.data.length,empty:!r.data.length});}catch(e){}};pull();
+        const stop=live(t,[{event:'*',schema:'public',table:t,filter:'room=eq.'+room},{event:'DELETE',schema:'public',table:t}],pull);return()=>{alive=false;stop();};}};}};}
+const ON={
+de:{local:'Ein Handy',online:'Online-Raum',myName:'Dein Name',kidMe:'Ich bin ein Kind',create:'Raum erstellen',join:'Beitreten',code:'Raum-Code',orJoin:'Oder einem Raum beitreten',connecting:'Verbinde mit dem Raum …',
+noDb:'Der Online-Modus ist noch nicht eingerichtet: Supabase-Adresse und Schlüssel fehlen.',notFound:'Diesen Raum gibt es nicht. Bitte den Code prüfen.',needName:'Bitte zuerst deinen Namen eintragen.',
+roomIntro:'Jeder spielt am eigenen Gerät. Einer erstellt den Raum, die anderen treten mit dem Code bei.',shareHint:'Freunde öffnen diese Seite, wählen „Online-Raum“ und geben diesen Code ein.',you:'du',host:'Gastgeber',
+waitHost:'Warte, bis der Gastgeber das Spiel startet.',startGame:'Spiel starten',need2:'Mindestens zwei Spieler nötig.',writing:n=>`${n} schreibt gerade …`,unfolding:'Der Gastgeber entfaltet den Faltsatz …',
+newRound:'Neue Runde',toLobby:'Zurück zur Lobby',leave:'Raum verlassen',writeErr:'Speichern hat nicht geklappt. Bitte Internet prüfen.',slow:'Keine Verbindung zum Raum. Prüfe das Internet.',
+lateJoin:'Die Runde läuft schon. Du bist ab der nächsten Runde dabei.',players:'Im Raum',hostSets:'Einstellungen legt der Gastgeber fest:',nextSoon:'Der Gastgeber startet gleich die nächste Runde.'},
+en:{local:'One phone',online:'Online room',myName:'Your name',kidMe:'I am a kid',create:'Create room',join:'Join',code:'Room code',orJoin:'Or join a room',connecting:'Connecting to the room …',
+noDb:'Online mode is not set up yet: the Supabase address and key are missing.',notFound:'This room does not exist. Please check the code.',needName:'Please enter your name first.',
+roomIntro:'Everyone plays on their own device. One person creates the room, the others join with the code.',shareHint:'Friends open this page, choose “Online room” and enter this code.',you:'you',host:'host',
+waitHost:'Waiting for the host to start the game.',startGame:'Start game',need2:'At least two players needed.',writing:n=>`${n} is writing …`,unfolding:'The host is unfolding the sentence …',
+newRound:'New round',toLobby:'Back to lobby',leave:'Leave room',writeErr:'Saving failed. Please check the internet.',slow:'No connection to the room. Check the internet.',
+lateJoin:'This round is already running. You will join from the next round.',players:'In the room',hostSets:'The host sets these:',nextSoon:'The host will start the next round shortly.'}
+};
+const KEY='faltsatz-proto-v1';
+let S;
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=k=>T[S.lang][k];
+const o=k=>ON[S.lang][k];
+const pick4=a=>{const c=a.slice();for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}return c.slice(0,4);};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const mask=s=>s.split(' ').map((w,i)=>i%2===0?w.replace(/[\p{L}\p{N}]/gu,'*'):w).join(' ');
+const trimP=s=>s.replace(/[\s.,;:]+$/,'');
+const segOk=s=>String(s).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_');
+const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)).catch(()=>null);}catch(e){return Promise.resolve(null);}};
+function fresh(){const lang=(navigator.language||'de').toLowerCase().startsWith('de')?'de':'en';return{lang,mode:'local',screen:'setup',variant:'wfw',players:[{n:'Anna',k:false},{n:'Ben',k:false},{n:'Clara',k:false},{n:'Mia',k:true}],set:{size:3,rounds:2,names:true},me:{n:'',k:false},game:null,archive:[],big:false,noTTS:false};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({lang:S.lang,variant:S.variant,players:S.players,set:S.set,archive:S.archive,me:S.me}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(S,d,{screen:'setup',game:null});if(S.set.size==null)S.set.size=3;if(S.set.names==null)S.set.names=true;if(!S.me)S.me={n:'',k:false};}}catch(e){}}
+const family=()=>S.players.some(p=>p.k&&p.n.trim());
+const ON_={db:null,user:null,me:null,code:null,meta:null,players:{},turns:[],unsub:[],err:'',busy:false,sug:[],sugKey:'',sending:false,timer:0};
+S={};
+function cur(g){return g.order[g.turns.length%g.order.length];}
+function slots(g){return T[g.lang].TPL[g.tpl].s;}
+function pool(lang,size){const want=SIZE[size]||SIZE[3];return T[lang].TPL.map((x,i)=>want.includes(x.s.length)?i:-1).filter(i=>i>=0);}
+function story(g){const L=T[g.lang],a=g.turns.map(x=>x.text);
+  if(g.v==='www'){const b=a.slice();b[0]=cap(b[0]);b[6]=trimP(b[6]);return L.story(b);}
+  if(g.v==='wfw'){const s=slots(g),b=a.map((x,i)=>s[i]==='excl'?x:s[i]==='person'?trimP(x):trimP(x).charAt(0).toLowerCase()+trimP(x).slice(1));return cap(fill(L.TPL[g.tpl].p,b));}
+  return a.map(x=>/[.!?“”"]$/.test(x)?x:x+'.').join(' ');}
+function sugg(g){const L=KID[g.lang],n=g.turns.length;
+  if(g.v==='wfw')return pick4(L[slots(g)[n]]);
+  if(g.v==='www')return pick4(L.www[n]);
+  return pick4(L.chain);}
+function header(){document.documentElement.lang=S.lang;document.getElementById('sub').textContent=S.mode==='online'?o('online'):t('sub');
+  for(const l of['de','en'])document.getElementById('l-'+l).setAttribute('aria-pressed',S.lang===l);}
+function modeSeg(){return `<div class="seg mode">${['local','online'].map(m=>`<button data-act="mode" data-m="${m}" aria-pressed="${S.mode===m}">${o(m)}</button>`).join('')}</div>`;}
+function varBtns(act,cur){const V=t('v');return Object.keys(V).map(k=>`<button class="var" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}"><b>${V[k][0]}</b><span>${V[k][1]}</span></button>`).join('');}
+function setBlocks(act,v,set){let s='';
+  if(v==='wfw')s+=`<div class="set"><label>${t('size')}</label><div class="seg">${t('sizes').map((z,i)=>`<button data-act="${act}" data-k="size" data-r="${i}" aria-pressed="${set.size===i}">${z}</button>`).join('')}</div></div>`;
+  if(v==='chain')s+=`<div class="set"><label>${t('rounds')}</label><div class="seg">${[1,2,3,4].map(r=>`<button data-act="${act}" data-k="rounds" data-r="${r}" aria-pressed="${set.rounds===r}">${r}</button>`).join('')}</div></div>`;
+  s+=`<div class="set"><label>${t('names')}</label><div class="seg"><button data-act="${act}" data-k="names" data-r="1" aria-pressed="${set.names!==false}">${t('show')}</button><button data-act="${act}" data-k="names" data-r="0" aria-pressed="${set.names===false}">${t('hide')}</button></div></div>`;
+  return s;}
+function vSetup(){
+  const pl=S.players.map((p,i)=>`<div class="row"><input class="name" id="p${i}" data-i="${i}" value="${esc(p.n)}" placeholder="${t('namePh')}" maxlength="20" aria-label="${t('namePh')} ${i+1}"><button class="tog" data-act="kid" data-i="${i}" aria-pressed="${p.k}">${t('kid')}</button><button class="x" data-act="del" data-i="${i}" aria-label="Entfernen">×</button></div>`).join('');
+  const arch=[...S.archive.slice().reverse(),...SAMPLE[S.lang]].slice(0,4).map(a=>`<div class="paper"><div class="tag">${esc(t('v')[a.v][0])}${a.ex?' · '+t('example'):''}</div><div class="hand">${esc(a.text)}</div></div>`).join('');
+  return `${modeSeg()}<h2>${t('pick')}</h2><div class="vars">${varBtns('var',S.variant)}</div>
+  <h3>${t('players')}</h3>${pl}<p class="hint">${t('sample')}</p>${family()?`<p class="fam">${t('fam')}</p>`:''}
+  <div class="acts"><button class="btn ghost" data-act="add">+ ${t('add')}</button></div>
+  <h3>${t('settings')}</h3><div class="sets">${setBlocks('set',S.variant,S.set)}</div>
+  <p class="err" id="err" style="color:var(--hl)"></p>
+  <div class="acts"><button class="btn main" data-act="start">${t('start')}</button></div>
+  <h3>${t('archive')}</h3><div class="arch">${arch}</div>`;}
+function vPass(g){const p=S.players[cur(g)];
+  return `<div class="prog"><span>${t('v')[g.v][0]}</span><span>${g.v==='wfw'?t('piece'):t('turn')} ${g.turns.length+1} ${t('of')} ${g.total}</span></div>
+  <div class="paper pass">${'<div class="fold"></div>'.repeat(Math.min(g.turns.length,6))}<p class="lbl">${t('passTo')}</p><div class="hand">${esc(p.n)}</div>
+  <button class="btn main" data-act="go">${esc(t('ready')(p.n))}</button></div>`;}
+function vTurn(g,name){const L=T[g.lang],n=g.turns.length,prev=g.turns[n-1];
+  let seen='',slot='',hint='',ex='',max=140;
+  if(g.v==='wfw'){const k=slots(g)[n];[slot,ex]=L.SL[k];max=30;}
+  else if(g.v==='www'){[slot,hint,ex,max]=L.Q[n];}
+  else{if(prev)seen=mask(prev.text);slot=prev?t('oneSent'):t('startSent');}
+  const hidden=Math.max(0,n-(seen?1:0));
+  const ctx=n===0?`<p class="lbl">${t('first')}</p>`:`${'<div class="fold"></div>'.repeat(Math.min(hidden,6))}${hidden?`<p class="folded">${t('foldedN')(hidden)}</p>`:''}${seen?`<p class="lbl">${t('seen')}</p><div class="hand">${esc(seen)}</div>`:''}`;
+  const head=`<p class="lbl">${g.v==='chain'?'':t('wanted')}</p><p class="slot">${esc(slot)}${hint?` · ${esc(hint)}`:''}</p>${ex?`<p class="ex">${t('eg')} <b>${esc(ex)}</b></p>`:''}`;
+  const inp=g.fam?`<p class="lbl">${t('pick')}</p><div class="chips">${g.sug.map((w,i)=>`<button class="chip" data-act="chip" data-i="${i}">${esc(w)}</button>`).join('')}</div><div class="acts"><button class="btn ghost" data-act="reroll">${t('more')}</button></div>`
+   :`<form id="f"><input class="write" id="w" maxlength="${max}" autocomplete="off" aria-label="${esc(slot)}" enterkeyhint="done"><p class="err" id="err"></p><div class="acts"><button class="btn main" type="submit">${t('fold')}</button></div></form>`;
+  return `<div class="prog"><span>${esc(name)}</span><span>${g.v==='wfw'?t('piece'):t('turn')} ${n+1} ${t('of')} ${g.total}</span></div><div class="paper">${ctx}${head}${inp}</div>`;}
+function vReveal(g,nameOf,role){const L=T[g.lang],done=g.reveal>=g.turns.length;
+  if(S.big)return `<div class="paper big">${S.noTTS?`<p class="notice">${t('noTTS')}</p>`:''}<p class="story">${esc(story(g))}</p></div><div class="acts"><button class="btn main" data-act="close">${t('close')}</button></div>`;
+  const lab=i=>g.v==='www'?L.Q[i][0]:g.v==='wfw'?L.SL[slots(g)[i]][0]:'';
+  const lines=g.turns.map((x,i)=>`<div class="line${i<g.reveal?' open':''}">${lab(i)?`<p class="lbl">${esc(lab(i))}</p>`:''}<div class="hand">${esc(x.text)}</div>${g.names?`<div class="who">${esc(nameOf(x.p))}</div>`:''}</div>`).join('');
+  const share=`<button class="btn main" data-act="speak">${t('speak')}</button><button class="btn ghost" data-act="big">${t('big')}</button><button class="btn ghost" data-act="copy">${t('copy')}</button>`;
+  let acts;
+  if(role==='local')acts=done?`${share}<button class="btn ghost" data-act="again">${t('again')}</button><button class="btn ghost" data-act="home">${t('home')}</button>`:`<button class="btn main" data-act="next">${t('next')}</button><button class="btn ghost" data-act="all">${t('all')}</button>`;
+  else if(role==='host')acts=done?`${share}<button class="btn ghost" data-act="ostart">${o('newRound')}</button><button class="btn ghost" data-act="olobby">${o('toLobby')}</button><button class="btn ghost" data-act="oleave">${o('leave')}</button>`:`<button class="btn main" data-act="onext">${t('next')}</button><button class="btn ghost" data-act="oall">${t('all')}</button>`;
+  else acts=done?`${share}<button class="btn ghost" data-act="oleave">${o('leave')}</button>`:'';
+  return `<h2>${done?t('result'):t('reveal')}</h2><div class="paper">${lines}${'<div class="fold"></div>'.repeat(Math.min(g.turns.length-g.reveal,8))}
+  ${done?`<p class="lbl" style="margin-top:14px">${t('result')}</p><p class="story" id="story">${esc(story(g))}</p>`:''}</div>
+  ${role==='guest'?`<p class="hint">${done?o('nextSoon'):o('unfolding')}</p>`:''}<div class="acts">${acts}</div>`;}
+
+/* ---------- online ---------- */
+function vOnHome(){const E=S.on;
+  return `${modeSeg()}<h2>${o('online')}</h2><p class="hint">${o('roomIntro')}</p>
+  <h3>${o('myName')}</h3><div class="row"><input class="name" id="me" value="${esc(S.me.n)}" maxlength="20" placeholder="${t('namePh')}" aria-label="${o('myName')}"><button class="tog" data-act="mekid" aria-pressed="${S.me.k}">${t('kid')}</button></div>
+  <div class="acts"><button class="btn main" data-act="ocreate"${E.busy?' disabled':''}>${o('create')}</button></div>
+  <h3>${o('orJoin')}</h3><div class="row"><input class="name codein" id="cj" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off" aria-label="${o('code')}"><button class="btn ghost" data-act="ojoin"${E.busy?' disabled':''}>${o('join')}</button></div>
+  <p class="err" id="err" style="color:var(--hl)">${esc(E.busy?o('connecting'):E.err)}</p>`;}
+function plist(){const E=S.on,m=E.meta;
+  return Object.entries(E.players).sort((a,b)=>(a[1].at||0)-(b[1].at||0)).map(([id,p])=>`<div class="pl"><span class="pn">${esc(p.n||'?')}</span>${id===E.me?` <span class="pt">${o('you')}</span>`:''}${id===m.host?` <span class="pt">${o('host')}</span>`:''}${p.k?` <span class="pt kid">${t('kid')}</span>`:''}${id===E.me?`<button class="tog sm" data-act="okid" aria-pressed="${!!p.k}">${t('kid')}</button>`:''}</div>`).join('');}
+function vLobby(){const E=S.on,m=E.meta,host=m.host===E.me,V=t('v');
+  const ids=Object.keys(E.players),fam=ids.some(id=>E.players[id].k);
+  const sets=host?`<h2>${t('pick')}</h2><div class="vars">${varBtns('ovar',m.v)}</div><h3>${t('settings')}</h3><div class="sets">${setBlocks('oset',m.v,m.set||{})}</div>`
+   :`<p class="hint">${o('hostSets')} <b>${esc(V[m.v][0])}</b> · ${m.lang.toUpperCase()}</p>`;
+  return `<div class="codebox"><p class="lbl">${o('code')}</p><div class="code">${esc(E.code)}</div><p class="hint">${o('shareHint')}</p></div>
+  <h3>${o('players')} (${ids.length})</h3><div class="plist">${plist()}</div>${fam?`<p class="fam">${t('fam')}</p>`:''}
+  ${sets}<p class="err" id="err" style="color:var(--hl)">${esc(E.err)}</p>
+  <div class="acts">${host?`<button class="btn main" data-act="ostart">${o('startGame')}</button>`:`<p class="hint">${o('waitHost')}</p>`}<button class="btn ghost" data-act="oleave">${o('leave')}</button></div>`;}
+function onG(){const m=S.on.meta,r=m.round||0;
+  const turns=S.on.turns.filter(x=>x.round===r).sort((a,b)=>a.i-b.i).map(x=>({p:x.p,text:String(x.text||'')}));
+  return{v:m.v,lang:m.lang,tpl:m.tpl||0,fam:!!m.fam,names:m.names!==false,total:m.total||0,order:m.order||[],turns,reveal:m.reveal||0,sug:S.on.sug};}
+const nameOf=id=>S.on.players[id]?.n||'?';
+function vOnline(){const E=S.on,m=E.meta;
+  if(!m)return `<div class="paper pass"><p class="lbl">${esc(E.err||o('connecting'))}</p></div><div class="acts"><button class="btn ghost" data-act="oleave">${o('leave')}</button></div>`;
+  if(m.status==='lobby')return vLobby();
+  const g=onG(),host=m.host===E.me;
+  if(g.turns.length>=g.total)return vReveal(g,nameOf,host?'host':'guest');
+  const n=g.turns.length,c=g.order[n%g.order.length];
+  if(!g.order.includes(E.me))return `<div class="paper pass"><p class="lbl">${o('lateJoin')}</p><div class="hand">${esc(o('writing')(nameOf(c)))}</div></div><div class="acts"><button class="btn ghost" data-act="oleave">${o('leave')}</button></div>`;
+  if(c===E.me){const key=(m.round||0)+'_'+n;if(g.fam&&E.sugKey!==key){E.sugKey=key;E.sug=sugg(g);g.sug=E.sug;}return vTurn(g,nameOf(E.me))+(E.err?`<p class="err">${esc(E.err)}</p>`:'');}
+  return `<div class="prog"><span>${esc(t('v')[g.v][0])}</span><span>${g.v==='wfw'?t('piece'):t('turn')} ${n+1} ${t('of')} ${g.total}</span></div>
+  <div class="paper pass">${'<div class="fold"></div>'.repeat(Math.min(n,6))}<div class="hand">${esc(o('writing')(nameOf(c)))}</div></div>
+  <h3>${o('players')}</h3><div class="plist">${plist()}</div>`;}
+async function onInit(){const E=S.on;if(E.db&&E.me)return true;
+  const db=makeDb();if(!db){E.err=o('noDb');return false;}
+  let me=null;try{me=localStorage.getItem('faltsatz-id');}catch(e){}
+  if(!me){me='p'+Math.random().toString(36).slice(2,12);try{localStorage.setItem('faltsatz-id',me);}catch(e){}}
+  E.db=db;E.me=me;return true;}
+async function wr(p){try{await p;return true;}catch(e){S.on.err=o('writeErr');render();return false;}}
+const genCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+async function oCreate(){const E=S.on;if(!S.me.n.trim()){E.err=o('needName');render();return;}
+  E.busy=true;E.err='';render();
+  if(!await onInit()){E.busy=false;render();return;}
+  let code=genCode();
+  try{for(let i=0;i<5;i++){const s=await E.db.doc('rooms/'+code).get();if(!s.exists)break;code=genCode();}}catch(e){}
+  const ok=await wr(E.db.doc('rooms/'+code).set({host:E.me,status:'lobby',v:S.variant,lang:S.lang,set:{size:S.set.size,rounds:S.set.rounds,names:S.set.names!==false},round:0,order:[],tpl:0,fam:false,names:true,total:0,reveal:0,at:Date.now()}))
+    &&await wr(E.db.doc(`rooms/${code}/players/${E.me}`).set({n:S.me.n.trim(),k:!!S.me.k,at:Date.now()}));
+  E.busy=false;if(ok)enter(code);else render();}
+async function oJoin(){const E=S.on,code=(document.getElementById('cj')?.value||'').trim().toUpperCase();
+  if(!S.me.n.trim()){E.err=o('needName');render();return;}
+  if(!/^[A-Z0-9]{4}$/.test(code)){E.err=o('notFound');render();return;}
+  E.busy=true;E.err='';render();
+  if(!await onInit()){E.busy=false;render();return;}
+  let s=null;try{s=await E.db.doc('rooms/'+code).get();}catch(e){}
+  if(!s||!s.exists){E.busy=false;E.err=o('notFound');render();return;}
+  const ok=await wr(E.db.doc(`rooms/${code}/players/${E.me}`).set({n:S.me.n.trim(),k:!!S.me.k,at:Date.now()}));
+  E.busy=false;if(ok)enter(code);else render();}
+function enter(code){const E=S.on;E.code=code;E.meta=null;E.players={};E.turns=[];E.err='';S.screen='online';S.big=false;
+  const fail=()=>{E.err=o('slow');render();};
+  clearTimeout(E.timer);E.timer=setTimeout(()=>{if(!E.meta)fail();},10000);
+  E.unsub.push(E.db.doc('rooms/'+code).onSnapshot(s=>{if(s.exists){E.meta=s.data();clearTimeout(E.timer);if(E.err===o('slow'))E.err='';}else if(!s.metadata.fromCache){E.meta=null;E.err=o('notFound');}render();},fail));
+  E.unsub.push(E.db.collection(`rooms/${code}/players`).onSnapshot(q=>{const p={};for(const d of q.docs)p[d.id]=d.data();E.players=p;render();},fail));
+  E.unsub.push(E.db.collection(`rooms/${code}/turns`).onSnapshot(q=>{E.turns=q.docs.map(d=>d.data());E.sending=false;render();},fail));
+  render();}
+async function oLeave(){const E=S.on;for(const u of E.unsub){try{u();}catch(e){}}E.unsub=[];clearTimeout(E.timer);
+  const code=E.code,m=E.meta;E.code=null;E.meta=null;E.players={};E.turns=[];E.err='';S.screen='setup';S.big=false;render();
+  if(code&&E.db&&(!m||m.status==='lobby'||!(m.order||[]).includes(E.me))){try{await E.db.doc(`rooms/${code}/players/${E.me}`).delete();}catch(e){}}}
+async function oStart(){const E=S.on,m=E.meta;
+  const ids=Object.keys(E.players).sort((a,b)=>(E.players[a].at||0)-(E.players[b].at||0));
+  if(ids.length<2){E.err=o('need2');render();return;}
+  const s=Math.floor(Math.random()*ids.length),order=ids.map((_,i)=>ids[(i+s)%ids.length]);
+  const set=m.set||{},pl=pool(m.lang,set.size??3),tpl=pl[Math.floor(Math.random()*pl.length)];
+  const total=m.v==='wfw'?T[m.lang].TPL[tpl].s.length:m.v==='www'?8:order.length*(set.rounds||2);
+  E.err='';S.big=false;
+  await wr(E.db.doc('rooms/'+E.code).update({status:'play',round:(m.round||0)+1,order,tpl,fam:ids.some(id=>E.players[id].k),names:set.names!==false,total,reveal:0}));}
+async function oTurn(text){const E=S.on,m=E.meta,g=onG(),n=g.turns.length;
+  if(E.sending||g.order[n%g.order.length]!==E.me)return;E.sending=true;E.err='';
+  const r=m.round||0;
+  if(!await wr(E.db.doc(`rooms/${E.code}/turns/${r}_${String(n).padStart(3,'0')}`).set({round:r,i:n,p:E.me,text})))E.sending=false;}
+function oMeta(patch){const E=S.on;if(E.meta&&E.meta.host===E.me)wr(E.db.doc('rooms/'+E.code).update(patch));}
+
+/* ---------- render ---------- */
+let last='';
+function render(){header();
+  let html;
+  if(S.screen==='online')html=vOnline();
+  else if(S.screen==='setup')html=S.mode==='online'?vOnHome():vSetup();
+  else if(S.screen==='pass')html=vPass(S.game);
+  else if(S.screen==='turn')html=vTurn(S.game,S.players[cur(S.game)].n);
+  else html=vReveal(S.game,i=>S.players[i]?.n||'',`local`);
+  if(html===last)return;
+  const old=document.getElementById('w'),keep=old?old.value:null;
+  last=html;app.innerHTML=html;
+  const w=document.getElementById('w');if(w){if(keep)w.value=keep;w.focus();}}
+function start(){S.players=S.players.filter(p=>p.n.trim());
+  if(S.players.length<2){render();document.getElementById('err').textContent=t('need');return;}
+  const k=S.players.length,s=Math.floor(Math.random()*k),pl=pool(S.lang,S.set.size),tpl=pl[Math.floor(Math.random()*pl.length)];
+  const order=[...Array(k).keys()].map(i=>(i+s)%k);
+  S.game={v:S.variant,lang:S.lang,tpl,fam:family(),names:S.set.names!==false,order,turns:[],reveal:0,sug:[],
+    total:S.variant==='wfw'?T[S.lang].TPL[tpl].s.length:S.variant==='www'?8:k*S.set.rounds};
+  S.big=false;S.noTTS=false;S.screen='pass';save();render();}
+function commit(text){if(S.screen==='online'){oTurn(text);return;}
+  const g=S.game;g.turns.push({p:cur(g),text});
+  if(g.turns.length>=g.total){S.screen='reveal';S.archive.push({v:g.v,text:story(g)});S.archive=S.archive.slice(-20);save();}else S.screen='pass';
+  render();window.scrollTo(0,0);}
+function submit(){const w=document.getElementById('w'),e=document.getElementById('err');const v=w.value.trim().replace(/\s+/g,' ');
+  if(!v){e.textContent=t('errEmpty');return;}commit(v);}
+const curG=()=>S.screen==='online'?onG():S.game;
+let TTS=null;
+async function speak(){const g=curG(),txt=story(g);
+  const fallback=()=>{S.big=true;S.noTTS=true;last='';render();};
+  if(TTS){try{await TTS.speak(txt,{language:g.lang});return;}catch(e){if(e&&e.code==='viewer_stopped')return;}}
+  let ok=false,gone=false;const fail=()=>{if(ok||gone)return;gone=true;fallback();};
+  try{if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance!=='function'){fail();return;}
+    const u=new SpeechSynthesisUtterance(txt);u.lang=g.lang==='de'?'de-DE':'en-US';
+    u.onstart=()=>{ok=true;};u.onerror=()=>{ok=false;fail();};
+    speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(fail,2000);}catch(e){fail();}}
+app.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,i=+b.dataset.i;
+  if(a==='mode'){S.mode=b.dataset.m;S.on.err='';render();}
+  else if(a==='var'){S.variant=b.dataset.v;save();render();}
+  else if(a==='kid'){S.players[i].k=!S.players[i].k;save();render();}
+  else if(a==='del'){S.players.splice(i,1);save();render();}
+  else if(a==='add'){if(S.players.length<10){S.players.push({n:'',k:false});render();document.getElementById('p'+(S.players.length-1)).focus();}}
+  else if(a==='set'){const k=b.dataset.k;S.set[k]=k==='names'?b.dataset.r==='1':+b.dataset.r;save();render();}
+  else if(a==='start')start();
+  else if(a==='go'){S.screen='turn';if(S.game.fam)S.game.sug=sugg(S.game);render();}
+  else if(a==='reroll'){if(S.screen==='online'){S.on.sug=sugg(onG());last='';render();}else{S.game.sug=sugg(S.game);render();}}
+  else if(a==='chip'){const w=(S.screen==='online'?S.on.sug:S.game.sug)[i];if(w)commit(w);}
+  else if(a==='next'){S.game.reveal++;render();}
+  else if(a==='all'){S.game.reveal=S.game.turns.length;render();}
+  else if(a==='again'){S.variant=S.game.v;start();}
+  else if(a==='home'){S.screen='setup';S.game=null;render();}
+  else if(a==='speak')speak();
+  else if(a==='big'){S.big=true;S.noTTS=false;render();}
+  else if(a==='close'){S.big=false;S.noTTS=false;render();}
+  else if(a==='copy'){const txt=story(curG());Promise.resolve().then(()=>navigator.clipboard.writeText(txt)).then(()=>{b.textContent=t('copied');}).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('story'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);});}
+  else if(a==='mekid'){S.me.k=!S.me.k;save();render();}
+  else if(a==='ocreate')oCreate();
+  else if(a==='ojoin')oJoin();
+  else if(a==='oleave')oLeave();
+  else if(a==='ostart')oStart();
+  else if(a==='okid'){const E=S.on,p=E.players[E.me];if(p)wr(E.db.doc(`rooms/${E.code}/players/${E.me}`).update({k:!p.k}));}
+  else if(a==='ovar')oMeta({v:b.dataset.v});
+  else if(a==='oset'){const k=b.dataset.k;oMeta({set:{[k]:k==='names'?b.dataset.r==='1':+b.dataset.r}});}
+  else if(a==='onext'){const m=S.on.meta;oMeta({reveal:(m.reveal||0)+1});}
+  else if(a==='oall')oMeta({reveal:onG().turns.length});
+  else if(a==='olobby')oMeta({status:'lobby',reveal:0});
+});
+app.addEventListener('submit',ev=>{ev.preventDefault();submit();});
+app.addEventListener('input',ev=>{const el=ev.target;
+  if(el.id==='me'){S.me.n=el.value;save();return;}
+  if(el.id==='cj'){el.value=el.value.toUpperCase();return;}
+  if(el.classList.contains('name')&&el.dataset.i!=null){const had=family();S.players[+el.dataset.i].n=el.value;save();if(had!==family()){render();document.getElementById(el.id)?.focus();}}});
+document.querySelector('.lang').addEventListener('click',ev=>{const b=ev.target.closest('[data-lang]');if(!b)return;S.lang=b.dataset.lang;save();
+  if(S.screen==='online'&&S.on.meta&&S.on.meta.status==='lobby')oMeta({lang:S.lang});render();});
+function boot(d){S=fresh();load();S.on={...ON_,unsub:[]};render();
+  use('tts').then(x=>{TTS=x;});}
+boot();
+}
+</script>
+</body>
+</html>

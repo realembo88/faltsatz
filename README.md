@@ -1,0 +1,18 @@
+# Faltsatz (Prototyp)
+
+Partyspiel nach dem Faltpapier-Prinzip (Cadavre exquis): Reihum schreibt jeder einen Baustein, ohne den ganzen Text zu sehen. Am Ende wird der Faltsatz aufgedeckt.
+
+- **Ein Handy:** Alle spielen an einem Gerät und reichen es weiter.
+- **Online-Raum:** Jeder spielt am eigenen Gerät. Einer erstellt einen Raum, die anderen treten mit dem 4-stelligen Code bei. Kein Konto nötig.
+
+## Einrichtung des Online-Raums
+
+1. Bei [Supabase](https://supabase.com) ein kostenloses Projekt anlegen.
+2. Im Dashboard den **SQL Editor** öffnen, den Inhalt von `supabase-setup.sql` einfügen und **Run** drücken.
+3. Unter **Project Settings → API Keys** die Projekt-URL und den **Publishable Key** (`sb_publishable_…`) kopieren und oben in `index.html` bei `SB_URL` und `SB_KEY` eintragen. Den Secret Key niemals eintragen.
+4. Im GitHub-Repository unter **Settings → Pages** als Quelle den Branch `main` und den Ordner `/ (root)` wählen. Nach ein bis zwei Minuten ist das Spiel unter `https://<benutzername>.github.io/faltsatz/` erreichbar.
+
+## Hinweise zum Testbetrieb
+
+- Die Zugriffsregeln erlauben im Test allen mit dem Publishable Key Lesen und Schreiben. Für die echte App werden sie verschärft.
+- Kostenlose Supabase-Projekte werden nach einer Woche ohne Aktivität pausiert und lassen sich im Dashboard mit „Resume project“ wieder starten.
