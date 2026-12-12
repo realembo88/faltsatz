@@ -146,8 +146,8 @@ const KID={"de": {"person": ["Oma Erna", "Opa Fritz", "Tante Trude", "Onkel Klau
 const SAMPLE={de:[{v:'wfw',text:'Am Montag tanzt Oma Erna heimlich im Keller.',ex:1},{v:'www',text:'Oma Erna traf den Postboten im Baumarkt. Oma Erna trug einen Taucheranzug und sagte: „Ich habe Hunger!“ Die Antwort: „Ich auch!“ Was dann geschah: sie aßen Eis. Und die Welt sagte: „Typisch!“',ex:1}],
 en:[{v:'wfw',text:'On Monday Grandma Edna dances secretly in the cellar.',ex:1},{v:'www',text:'Grandma Edna met the postman at the hardware store. Grandma Edna was wearing a diving suit and said: “I am hungry!” The reply: “Me too!” What happened next: they ate ice cream. And the world said: “Typical!”',ex:1}]};
 /* ---------- Supabase-Zugang (Publishable Key darf öffentlich sein) ---------- */
-const SB_URL='';
-const SB_KEY='';
+const SB_URL='https://eokqwcnfvufkmtrmdspo.supabase.co';
+const SB_KEY='sb_publishable_5toI9KbiKtjlGVudyayUsw_MFWdky_P';
 function makeDb(){if(!SB_URL||!SB_KEY||!window.supabase)return null;
   const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
   const snap=(id,v)=>({id,exists:!!v,data:()=>v||undefined,metadata:{fromCache:false}});
