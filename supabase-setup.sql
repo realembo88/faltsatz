@@ -21,6 +21,10 @@ create table if not exists public.turns (
   primary key (room, id)
 );
 
+-- Zugriff für die Webseite (Publishable Key = Rolle anon) freigeben
+grant usage on schema public to anon;
+grant select, insert, update, delete on public.rooms, public.players, public.turns to anon;
+
 -- Zugriff: Im Test darf jeder mit dem Publishable Key lesen und schreiben.
 -- Für die echte App werden diese Regeln später verschärft.
 alter table public.rooms enable row level security;
