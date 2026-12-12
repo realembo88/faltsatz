@@ -63,7 +63,7 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 10px}
   </div>
 </header>
 <style>
-.vars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .var{background:var(--soft);border:2px solid transparent;border-radius:14px;padding:12px;color:var(--on);text-align:left;cursor:pointer}
 .var b{display:block;font-size:16px}
 .var span{display:block;font-size:13px;color:var(--dim);line-height:1.35;margin-top:4px}
@@ -123,8 +123,8 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 10px}
 const T={
 de:{sub:'Prototyp · lokaler Modus',pickV:'Was spielen wir?',players:'Wer spielt mit?',sample:'Beispielnamen, einfach überschreiben.',add:'Spieler hinzufügen',kid:'Kind',namePh:'Name',settings:'Einstellungen',size:'Satzlänge',sizes:['Kurz','Mittel','Lang','Zufall'],rounds:'Runden',names:'Namen beim Aufdecken',show:'Anzeigen',hide:'Verbergen',start:'Spiel starten',need:'Mindestens zwei Spieler mit Namen.',archive:'Ruhmeshalle auf diesem Gerät',example:'Beispiel',empty:'Noch keine Runde gespielt.',
 fam:'Familienrunde: Weil ein Kind mitspielt, wählen alle aus kindgerechten Vorschlägen. Niemand tippt frei.',
-v:{wfw:['Wort für Wort','Satzbausteine nach Vorgabe.'],www:['Wer-wie-was','8 Fragen, eine Geschichte.'],chain:['Satzkette','Jeder schreibt einen Satz.']},
-passTo:'Handy weitergeben an',ready:n=>`Ich bin ${n}, los`,turn:'Zug',piece:'Baustein',of:'von',first:'Du fängst an. Niemand hat vorher geschrieben.',seen:'Das sieht man noch (jedes zweite Wort zensiert):',foldedN:n=>`${n} Zeile${n==1?'':'n'} gefaltet`,wanted:'Gesucht:',eg:'Beispiel:',oneSent:'Schreib einen Satz, der darauf folgen könnte',startSent:'Schreib den ersten Satz der Geschichte',fold:'Falten und weitergeben',pick:'Tipp einen Vorschlag an',more:'Andere Vorschläge',errEmpty:'Erst etwas schreiben.',
+v:{wfw:['Wort für Wort','Satzbausteine nach Vorgabe.'],www:['Wer-wie-was','8 Fragen, eine Geschichte.'],chain:['Satzkette','Jeder schreibt einen Satz.'],surreal:['Surreal','Wortarten wie bei den Surrealisten. Nichts wird verändert.']},
+passTo:'Handy weitergeben an',ready:n=>`Ich bin ${n}, los`,turn:'Zug',piece:'Baustein',of:'von',first:'Du fängst an. Niemand hat vorher geschrieben.',seen:'Das sieht man noch (jedes zweite Wort zensiert):',foldedN:n=>`${n} Zeile${n==1?'':'n'} gefaltet`,wanted:'Gesucht:',eg:'Beispiel:',errWord:'Bitte nur ein Wort.',CL:{art:['Begleiter (der, die, ein …)','der'],adj:['Eigenschaftswort','grüne'],noun:['Nomen (Ding, Tier, Person)','Hund'],verb:['Tunwort in er/sie-Form','frisst'],prep:['Verhältniswort (auf, unter, mit …)','unter'],adv:['Wie? (Adverb)','heimlich']},oneSent:'Schreib einen Satz, der darauf folgen könnte',startSent:'Schreib den ersten Satz der Geschichte',fold:'Falten und weitergeben',pick:'Tipp einen Vorschlag an',more:'Andere Vorschläge',errEmpty:'Erst etwas schreiben.',
 reveal:'Aufdecken',next:'Weiter entfalten',all:'Alles aufdecken',result:'Euer Faltsatz',speak:'Vorlesen',big:'Großansicht',close:'Zurück',noTTS:'Die Sprachausgabe startet in dieser Ansicht nicht. Lies den Faltsatz hier groß vor:',copy:'Kopieren',copied:'Kopiert',again:'Nochmal, gleiche Runde',home:'Zur Startseite',
 SL:{person:['Person oder Name','Oma Erna'],verb:['Tunwort in er/sie-Form','tanzt'],adv:['Wie? (Adverb)','heimlich'],place:['Wo? Mit in, im, auf …','im Keller'],time:['Wann?','am Montag'],adj:['Eigenschaft in Grundform','müde'],excl:['Ausruf','Hurra!']},
 TPL:[{"s": ["time", "verb", "person", "adv", "place"], "p": "{0} {1} {2} {3} {4}."}, {"s": ["person", "verb", "place", "time", "adj"], "p": "{0} {1} {2}, denn {3} ist alles {4}."}, {"s": ["person", "verb", "adv", "person", "excl"], "p": "{0} {1} {2}, bis {3} „{4}“ ruft."}, {"s": ["time", "verb", "person", "place", "excl"], "p": "{0} {1} {2} {3} und ruft: „{4}“"}, {"s": ["person", "adj", "adj", "verb", "time", "place"], "p": "{0} ist {1}, {2} und {3} {4} {5}."}, {"s": ["person", "verb", "adv", "place", "person", "adj"], "p": "{0} {1} {2} {3}, weil {4} {5} ist."}, {"s": ["person", "verb", "place", "person", "adv", "verb"], "p": "{0} {1} {2}, während {3} {4} {5}."}, {"s": ["place", "verb", "person", "adv", "person", "adj"], "p": "{0} {1} {2} {3}, denn {4} ist {5}."}, {"s": ["person", "person", "adj", "verb", "person", "place"], "p": "{0} und {1} sind {2}, also {3} {4} {5}."}, {"s": ["excl", "person", "place", "person", "adv", "verb"], "p": "„{0}“, ruft {1} {2}, als {3} {4} {5}."}, {"s": ["time", "person", "adj", "verb", "adv", "place"], "p": "{0} ist {1} {2} und {3} {4} {5}."}, {"s": ["excl", "verb", "person", "place", "verb", "person", "adv"], "p": "{0} Erst {1} {2} {3}, dann {4} {5} {6}."}, {"s": ["excl", "time", "verb", "person", "place", "person", "verb", "adv"], "p": "{0} {1c} {2} {3} {4} und {5} {6} {7}."}, {"s": ["person", "verb", "adv", "place", "time", "verb", "person", "place"], "p": "{0} {1} {2} {3}, und {4} {5} {6} {7}."}, {"s": ["time", "verb", "person", "place", "person", "adv", "place", "verb"], "p": "{0} {1} {2} {3}, weil {4} {5} {6} {7}."}, {"s": ["person", "adj", "person", "adj", "person", "verb", "adv", "place"], "p": "{0} ist {1}, {2} ist {3}, und {4} {5} {6} {7}."}],
@@ -132,8 +132,8 @@ Q:[['Wer?','Person oder Name','Oma Erna',40],['Wen traf diese Person?','Mit den,
 story:a=>`${a[0]} traf ${a[1]} ${a[2]}. ${a[0]} trug ${a[3]} und sagte: „${a[4]}“ Die Antwort: „${a[5]}“ Was dann geschah: ${a[6]}. Und die Welt sagte: „${a[7]}“`},
 en:{sub:'Prototype · local mode',pickV:'What are we playing?',players:'Who is playing?',sample:'Sample names, just type over them.',add:'Add player',kid:'Kid',namePh:'Name',settings:'Settings',size:'Sentence length',sizes:['Short','Medium','Long','Random'],rounds:'Rounds',names:'Names when revealing',show:'Show',hide:'Hide',start:'Start game',need:'At least two players with names.',archive:'Hall of fame on this device',example:'Example',empty:'No rounds played yet.',
 fam:'Family round: because a kid is playing, everyone picks from kid-friendly suggestions. Nobody types freely.',
-v:{wfw:['Word by word','Fill sentence slots.'],www:['Consequences','8 questions, one story.'],chain:['Sentence chain','Everyone writes a sentence.']},
-passTo:'Pass the phone to',ready:n=>`I am ${n}, go`,turn:'Turn',piece:'Slot',of:'of',first:'You start. Nobody has written yet.',seen:'Still visible (every other word censored):',foldedN:n=>`${n} line${n==1?'':'s'} folded`,wanted:'Wanted:',eg:'Example:',oneSent:'Write a sentence that could come next',startSent:'Write the first sentence of the story',fold:'Fold and pass on',pick:'Tap a suggestion',more:'Other suggestions',errEmpty:'Write something first.',
+v:{wfw:['Word by word','Fill sentence slots.'],www:['Consequences','8 questions, one story.'],chain:['Sentence chain','Everyone writes a sentence.'],surreal:['Surreal','Word types like the surrealists. Nothing is changed.']},
+passTo:'Pass the phone to',ready:n=>`I am ${n}, go`,turn:'Turn',piece:'Slot',of:'of',first:'You start. Nobody has written yet.',seen:'Still visible (every other word censored):',foldedN:n=>`${n} line${n==1?'':'s'} folded`,wanted:'Wanted:',eg:'Example:',errWord:'One word only, please.',CL:{art:['Article (the, a …)','the'],adj:['Adjective','green'],noun:['Noun (thing, animal, person)','dog'],verb:['Verb, he/she form','eats'],prep:['Preposition (on, under, with …)','under'],adv:['How? (adverb)','secretly']},oneSent:'Write a sentence that could come next',startSent:'Write the first sentence of the story',fold:'Fold and pass on',pick:'Tap a suggestion',more:'Other suggestions',errEmpty:'Write something first.',
 reveal:'Reveal',next:'Unfold more',all:'Reveal all',result:'Your folded sentence',speak:'Read aloud',big:'Large view',close:'Back',noTTS:'Speech output does not start in this view. Read your folded sentence aloud from here:',copy:'Copy',copied:'Copied',again:'Again, same players',home:'Back to start',
 SL:{person:['Person or name','Grandma Edna'],verb:['Doing word, he/she form','dances'],adv:['How? (adverb)','secretly'],place:['Where? With in, at, on …','in the cellar'],time:['When?','on Monday'],adj:['Describing word','sleepy'],excl:['Exclamation','Hooray!']},
 TPL:[{"s": ["time", "person", "verb", "adv", "place"], "p": "{0} {1} {2} {3} {4}."}, {"s": ["person", "verb", "place", "time", "adj"], "p": "{0} {1} {2}, for {3} everything is {4}."}, {"s": ["person", "verb", "adv", "person", "excl"], "p": "{0} {1} {2} until {3} shouts “{4}”"}, {"s": ["time", "person", "verb", "place", "excl"], "p": "{0} {1} {2} {3} and shouts: “{4}”"}, {"s": ["person", "adj", "adj", "verb", "time", "place"], "p": "{0} is {1}, {2} and {3} {4} {5}."}, {"s": ["person", "verb", "adv", "place", "person", "adj"], "p": "{0} {1} {2} {3} because {4} is {5}."}, {"s": ["person", "verb", "place", "person", "verb", "adv"], "p": "{0} {1} {2} while {3} {4} {5}."}, {"s": ["place", "person", "verb", "adv", "person", "adj"], "p": "{0} {1} {2} {3}, for {4} is {5}."}, {"s": ["person", "person", "adj", "person", "verb", "place"], "p": "{0} and {1} are {2}, so {3} {4} {5}."}, {"s": ["excl", "person", "place", "person", "verb", "adv"], "p": "“{0}” shouts {1} {2} as {3} {4} {5}."}, {"s": ["time", "person", "adj", "verb", "adv", "place"], "p": "{0} {1} is {2} and {3} {4} {5}."}, {"s": ["excl", "person", "verb", "place", "person", "verb", "adv"], "p": "{0} First {1} {2} {3}, then {4} {5} {6}."}, {"s": ["excl", "time", "person", "verb", "place", "person", "verb", "adv"], "p": "{0} {1c} {2} {3} {4} and {5} {6} {7}."}, {"s": ["person", "verb", "adv", "place", "time", "person", "verb", "place"], "p": "{0} {1} {2} {3}, and {4} {5} {6} {7}."}, {"s": ["time", "person", "verb", "place", "person", "verb", "adv", "place"], "p": "{0} {1} {2} {3} because {4} {5} {6} {7}."}, {"s": ["person", "adj", "person", "adj", "person", "verb", "adv", "place"], "p": "{0} is {1}, {2} is {3}, and {4} {5} {6} {7}."}],
@@ -200,14 +200,21 @@ const family=()=>S.players.some(p=>p.k&&p.n.trim());
 const ON_={db:null,user:null,me:null,code:null,meta:null,players:{},turns:[],unsub:[],err:'',busy:false,sug:[],sugKey:'',sending:false,timer:0};
 S={};
 function cur(g){return g.order[g.turns.length%g.order.length];}
-function slots(g){return T[g.lang].TPL[g.tpl].s;}
+const CLS=[['art','adj','noun','verb','adv'],['art','adj','noun','verb','art','adj','noun'],['art','adj','noun','verb','prep','art','adj','noun','adv']];
+const KIDS={de:{art:['der','die','das','ein','eine','mein','unser','kein'],adj:['kleine','grüne','lustige','riesige','müde','freche','glitzernde','wackelige','flauschige','klebrige','mutige','winzige'],noun:['Hund','Katze','Drache','Pizza','Oma','Rakete','Banane','Schnecke','Pirat','Einhorn','Pinguin','Roboter','Kuchen','Socke','Toaster','Hexe'],verb:['tanzt','frisst','singt','rennt','schläft','kitzelt','baut','findet','jongliert','kocht','sucht','umarmt'],prep:['mit','auf','unter','neben','hinter','über','vor','zwischen'],adv:['heimlich','laut','leise','langsam','schnell','rückwärts','fröhlich','kopfüber']},
+en:{art:['the','a','my','our','no','every'],adj:['tiny','green','silly','giant','sleepy','cheeky','sparkly','wobbly','fluffy','sticky','brave','small'],noun:['dog','cat','dragon','pizza','grandma','rocket','banana','snail','pirate','unicorn','penguin','robot','cake','sock','toaster','witch'],verb:['dances','eats','sings','runs','sleeps','tickles','builds','finds','juggles','cooks','hugs','chases'],prep:['with','on','under','beside','behind','over','between','near'],adv:['secretly','loudly','quietly','slowly','quickly','backwards','happily','sideways']}};
+function slots(g){return g.v==='surreal'?CLS[g.tpl]:T[g.lang].TPL[g.tpl].s;}
+function pickTpl(v,lang,size){if(v==='surreal')return size>=0&&size<3?size:Math.floor(Math.random()*3);const pl=pool(lang,size);return pl[Math.floor(Math.random()*pl.length)];}
+const isSlot=v=>v==='wfw'||v==='surreal';
 function pool(lang,size){const want=SIZE[size]||SIZE[3];return T[lang].TPL.map((x,i)=>want.includes(x.s.length)?i:-1).filter(i=>i>=0);}
 function story(g){const L=T[g.lang],a=g.turns.map(x=>x.text);
+  if(g.v==='surreal')return a.join(' ');
   if(g.v==='www'){const b=a.slice();b[0]=cap(b[0]);b[6]=trimP(b[6]);return L.story(b);}
   if(g.v==='wfw'){const s=slots(g),b=a.map((x,i)=>s[i]==='excl'?x:s[i]==='person'?trimP(x):trimP(x).charAt(0).toLowerCase()+trimP(x).slice(1));return cap(fill(L.TPL[g.tpl].p,b));}
   return a.map(x=>/[.!?“”"]$/.test(x)?x:x+'.').join(' ');}
 function sugg(g){const L=KID[g.lang],n=g.turns.length;
   if(g.v==='wfw')return pick4(L[slots(g)[n]]);
+  if(g.v==='surreal')return pick4(KIDS[g.lang][slots(g)[n]]);
   if(g.v==='www')return pick4(L.www[n]);
   return pick4(L.chain);}
 function header(){document.documentElement.lang=S.lang;document.getElementById('sub').textContent=S.mode==='online'?o('online'):t('sub');
@@ -215,7 +222,7 @@ function header(){document.documentElement.lang=S.lang;document.getElementById('
 function modeSeg(){return `<div class="seg mode">${['local','online'].map(m=>`<button data-act="mode" data-m="${m}" aria-pressed="${S.mode===m}">${o(m)}</button>`).join('')}</div>`;}
 function varBtns(act,cur){const V=t('v');return Object.keys(V).map(k=>`<button class="var" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}"><b>${V[k][0]}</b><span>${V[k][1]}</span></button>`).join('');}
 function setBlocks(act,v,set){let s='';
-  if(v==='wfw')s+=`<div class="set"><label>${t('size')}</label><div class="seg">${t('sizes').map((z,i)=>`<button data-act="${act}" data-k="size" data-r="${i}" aria-pressed="${set.size===i}">${z}</button>`).join('')}</div></div>`;
+  if(isSlot(v))s+=`<div class="set"><label>${t('size')}</label><div class="seg">${t('sizes').map((z,i)=>`<button data-act="${act}" data-k="size" data-r="${i}" aria-pressed="${set.size===i}">${z}</button>`).join('')}</div></div>`;
   if(v==='chain')s+=`<div class="set"><label>${t('rounds')}</label><div class="seg">${[1,2,3,4].map(r=>`<button data-act="${act}" data-k="rounds" data-r="${r}" aria-pressed="${set.rounds===r}">${r}</button>`).join('')}</div></div>`;
   s+=`<div class="set"><label>${t('names')}</label><div class="seg"><button data-act="${act}" data-k="names" data-r="1" aria-pressed="${set.names!==false}">${t('show')}</button><button data-act="${act}" data-k="names" data-r="0" aria-pressed="${set.names===false}">${t('hide')}</button></div></div>`;
   return s;}
@@ -230,12 +237,13 @@ function vSetup(){
   <div class="acts"><button class="btn main" data-act="start">${t('start')}</button></div>
   <h3>${t('archive')}</h3><div class="arch">${arch}</div>`;}
 function vPass(g){const p=S.players[cur(g)];
-  return `<div class="prog"><span>${t('v')[g.v][0]}</span><span>${g.v==='wfw'?t('piece'):t('turn')} ${g.turns.length+1} ${t('of')} ${g.total}</span></div>
+  return `<div class="prog"><span>${t('v')[g.v][0]}</span><span>${isSlot(g.v)?t('piece'):t('turn')} ${g.turns.length+1} ${t('of')} ${g.total}</span></div>
   <div class="paper pass">${'<div class="fold"></div>'.repeat(Math.min(g.turns.length,6))}<p class="lbl">${t('passTo')}</p><div class="hand">${esc(p.n)}</div>
   <button class="btn main" data-act="go">${esc(t('ready')(p.n))}</button></div>`;}
 function vTurn(g,name){const L=T[g.lang],n=g.turns.length,prev=g.turns[n-1];
   let seen='',slot='',hint='',ex='',max=140;
   if(g.v==='wfw'){const k=slots(g)[n];[slot,ex]=L.SL[k];max=30;}
+  else if(g.v==='surreal'){const k=slots(g)[n];[slot,ex]=L.CL[k];max=30;}
   else if(g.v==='www'){[slot,hint,ex,max]=L.Q[n];}
   else{if(prev)seen=mask(prev.text);slot=prev?t('oneSent'):t('startSent');}
   const hidden=Math.max(0,n-(seen?1:0));
@@ -243,10 +251,10 @@ function vTurn(g,name){const L=T[g.lang],n=g.turns.length,prev=g.turns[n-1];
   const head=`<p class="lbl">${g.v==='chain'?'':t('wanted')}</p><p class="slot">${esc(slot)}${hint?` · ${esc(hint)}`:''}</p>${ex?`<p class="ex">${t('eg')} <b>${esc(ex)}</b></p>`:''}`;
   const inp=g.fam?`<p class="lbl">${t('pick')}</p><div class="chips">${g.sug.map((w,i)=>`<button class="chip" data-act="chip" data-i="${i}">${esc(w)}</button>`).join('')}</div><div class="acts"><button class="btn ghost" data-act="reroll">${t('more')}</button></div>`
    :`<form id="f"><input class="write" id="w" maxlength="${max}" autocomplete="off" aria-label="${esc(slot)}" enterkeyhint="done"><p class="err" id="err"></p><div class="acts"><button class="btn main" type="submit">${t('fold')}</button></div></form>`;
-  return `<div class="prog"><span>${esc(name)}</span><span>${g.v==='wfw'?t('piece'):t('turn')} ${n+1} ${t('of')} ${g.total}</span></div><div class="paper">${ctx}${head}${inp}</div>`;}
+  return `<div class="prog"><span>${esc(name)}</span><span>${isSlot(g.v)?t('piece'):t('turn')} ${n+1} ${t('of')} ${g.total}</span></div><div class="paper">${ctx}${head}${inp}</div>`;}
 function vReveal(g,nameOf,role){const L=T[g.lang],done=g.reveal>=g.turns.length;
   if(S.big)return `<div class="paper big">${S.noTTS?`<p class="notice">${t('noTTS')}</p>`:''}<p class="story">${esc(story(g))}</p></div><div class="acts"><button class="btn main" data-act="close">${t('close')}</button></div>`;
-  const lab=i=>g.v==='www'?L.Q[i][0]:g.v==='wfw'?L.SL[slots(g)[i]][0]:'';
+  const lab=i=>g.v==='www'?L.Q[i][0]:g.v==='wfw'?L.SL[slots(g)[i]][0]:g.v==='surreal'?L.CL[slots(g)[i]][0]:'';
   const lines=g.turns.map((x,i)=>`<div class="line${i<g.reveal?' open':''}">${lab(i)?`<p class="lbl">${esc(lab(i))}</p>`:''}<div class="hand">${esc(x.text)}</div>${g.names?`<div class="who">${esc(nameOf(x.p))}</div>`:''}</div>`).join('');
   const share=`<button class="btn main" data-act="speak">${t('speak')}</button><button class="btn ghost" data-act="big">${t('big')}</button><button class="btn ghost" data-act="copy">${t('copy')}</button>`;
   let acts;
@@ -292,7 +300,7 @@ function vOnline(){const E=S.on,m=E.meta;
   const n=g.turns.length,c=g.order[n%g.order.length];
   if(!g.order.includes(E.me))return `<div class="paper pass"><p class="lbl">${o('lateJoin')}</p><div class="hand">${esc(o('writing')(nameOf(c)))}</div></div><div class="acts"><button class="btn ghost" data-act="oleave">${o('leave')}</button></div>`;
   if(c===E.me){const key=(m.round||0)+'_'+n;if(g.fam&&E.sugKey!==key){E.sugKey=key;E.sug=sugg(g);g.sug=E.sug;}return vTurn(g,nameOf(E.me))+(E.err?`<p class="err">${esc(E.err)}</p>`:'');}
-  return `<div class="prog"><span>${esc(t('v')[g.v][0])}</span><span>${g.v==='wfw'?t('piece'):t('turn')} ${n+1} ${t('of')} ${g.total}</span></div>
+  return `<div class="prog"><span>${esc(t('v')[g.v][0])}</span><span>${isSlot(g.v)?t('piece'):t('turn')} ${n+1} ${t('of')} ${g.total}</span></div>
   <div class="paper pass">${'<div class="fold"></div>'.repeat(Math.min(n,6))}<div class="hand">${esc(o('writing')(nameOf(c)))}</div></div>
   <h3>${o('players')}</h3><div class="plist">${plist()}</div>`;}
 async function onInit(){const E=S.on;if(E.db&&E.me)return true;
@@ -333,8 +341,8 @@ async function oStart(){const E=S.on,m=E.meta;
   const ids=Object.keys(E.players).sort((a,b)=>(E.players[a].at||0)-(E.players[b].at||0));
   if(ids.length<2){E.err=o('need2');render();return;}
   const s=Math.floor(Math.random()*ids.length),order=ids.map((_,i)=>ids[(i+s)%ids.length]);
-  const set=m.set||{},pl=pool(m.lang,set.size??3),tpl=pl[Math.floor(Math.random()*pl.length)];
-  const total=m.v==='wfw'?T[m.lang].TPL[tpl].s.length:m.v==='www'?8:order.length*(set.rounds||2);
+  const set=m.set||{},tpl=pickTpl(m.v,m.lang,set.size??3);
+  const total=isSlot(m.v)?slots({v:m.v,lang:m.lang,tpl}).length:m.v==='www'?8:order.length*(set.rounds||2);
   E.err='';S.big=false;
   await wr(E.db.doc('rooms/'+E.code).update({history:histWith(),status:'play',round:(m.round||0)+1,order,tpl,fam:ids.some(id=>E.players[id].k),names:set.names!==false,total,reveal:0}));}
 async function oTurn(text){const E=S.on,m=E.meta,g=onG(),n=g.turns.length;
@@ -358,17 +366,18 @@ function render(){header();
   const w=document.getElementById('w');if(w){if(keep)w.value=keep;w.focus();}}
 function start(){S.players=S.players.filter(p=>p.n.trim());
   if(S.players.length<2){render();document.getElementById('err').textContent=t('need');return;}
-  const k=S.players.length,s=Math.floor(Math.random()*k),pl=pool(S.lang,S.set.size),tpl=pl[Math.floor(Math.random()*pl.length)];
+  const k=S.players.length,s=Math.floor(Math.random()*k),tpl=pickTpl(S.variant,S.lang,S.set.size);
   const order=[...Array(k).keys()].map(i=>(i+s)%k);
   S.game={v:S.variant,lang:S.lang,tpl,fam:family(),names:S.set.names!==false,order,turns:[],reveal:0,sug:[],
-    total:S.variant==='wfw'?T[S.lang].TPL[tpl].s.length:S.variant==='www'?8:k*S.set.rounds};
+    total:isSlot(S.variant)?slots({v:S.variant,lang:S.lang,tpl}).length:S.variant==='www'?8:k*S.set.rounds};
   S.big=false;S.noTTS=false;S.screen='pass';save();render();}
 function commit(text){if(S.screen==='online'){oTurn(text);return;}
   const g=S.game;g.turns.push({p:cur(g),text});
   if(g.turns.length>=g.total){S.screen='reveal';S.archive.push({v:g.v,text:story(g)});S.archive=S.archive.slice(-30);save();}else S.screen='pass';
   render();window.scrollTo(0,0);}
 function submit(){const w=document.getElementById('w'),e=document.getElementById('err');const v=w.value.trim().replace(/\s+/g,' ');
-  if(!v){e.textContent=t('errEmpty');return;}commit(v);}
+  if(!v){e.textContent=t('errEmpty');return;}
+  if(curG().v==='surreal'&&v.includes(' ')){e.textContent=t('errWord');return;}commit(v);}
 const curG=()=>S.screen==='online'?onG():S.game;
 let TTS=null;
 async function speak(){const g=curG(),txt=story(g);
