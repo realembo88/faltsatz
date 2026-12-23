@@ -9,7 +9,7 @@ Partyspiel nach dem Faltpapier-Prinzip (Cadavre exquis): Reihum schreibt jeder e
 
 Nur im Online-Raum, ab 3 Spielern, Fragen bisher nur auf Deutsch. Alle erfinden eine Antwort auf ein seltenes Wort oder eine kuriose Begebenheit, danach suchen alle die echte Antwort. 2 Punkte für die echte Antwort, 1 Punkt für jeden, der auf den eigenen Bluff hereinfällt.
 
-Die 50 Fragen stehen in `index.html` in der Konstante `BLUFF`: `w` sind Fremdwörter, `g` Geschichten, jeweils `[Frage, echte Antwort]`.
+Die 100 Fragen stehen in `index.html` in der Konstante `BLUFF`: `w` sind Fremdwörter, `g` Geschichten, jeweils `[Frage, echte Antwort]`.
 
 ## Einrichtung des Online-Raums
 
