@@ -116,6 +116,25 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 10px}
 .big .story{font-size:clamp(34px,9vw,48px);line-height:1.2}
 .notice{font-size:14px;color:#5b6180;margin:0 0 8px}
 </style>
+<style>
+.var:last-child:nth-child(odd){grid-column:1/-1}
+.bword{font:800 clamp(28px,8vw,40px)/1.1 Figtree,sans-serif;letter-spacing:-.02em;color:var(--ink);margin:4px 0 6px;overflow-wrap:anywhere;hyphens:auto}
+.bq{font:700 19px/1.4 Figtree,sans-serif;color:var(--ink);margin:4px 0 8px}
+textarea.write{display:block;resize:none;font-size:25px;line-height:1.3}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:block;width:100%;text-align:left;border:3px solid transparent;border-radius:12px;padding:12px 16px;background:var(--paper);color:var(--pen);font:700 24px/1.25 Caveat,cursive;overflow-wrap:anywhere}
+button.opt{cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--hl);box-shadow:0 0 0 3px var(--hl)}
+.opt[disabled]{opacity:.6;cursor:default}
+.opt.true{background:var(--hl);color:var(--ink)}
+.opt small{display:block;font:600 14px/1.4 Figtree,sans-serif;color:#4a5070;margin-top:4px}
+.opt.true small{color:var(--ink)}
+.rank{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.rank li{display:flex;gap:10px;align-items:baseline;background:var(--soft);border-radius:10px;padding:10px 14px}
+.rank b{flex:1;overflow-wrap:anywhere}
+.rank i{font-style:normal;color:var(--hl);font-weight:700;font-size:14px}
+.rank span{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+</style>
 <main id="app" aria-live="polite"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
 <script>
@@ -123,7 +142,7 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 10px}
 const T={
 de:{sub:'Prototyp · lokaler Modus',pickV:'Was spielen wir?',players:'Wer spielt mit?',sample:'Beispielnamen, einfach überschreiben.',add:'Spieler hinzufügen',kid:'Kind',namePh:'Name',settings:'Einstellungen',size:'Satzlänge',sizes:['Kurz','Mittel','Lang','Zufall'],rounds:'Runden',names:'Namen beim Aufdecken',show:'Anzeigen',hide:'Verbergen',start:'Spiel starten',need:'Mindestens zwei Spieler mit Namen.',archive:'Ruhmeshalle auf diesem Gerät',example:'Beispiel',empty:'Noch keine Runde gespielt.',
 fam:'Familienrunde: Weil ein Kind mitspielt, wählen alle aus kindgerechten Vorschlägen. Niemand tippt frei.',
-v:{wfw:['Wort für Wort','Satzbausteine nach Vorgabe.'],www:['Wer-wie-was','8 Fragen, eine Geschichte.'],chain:['Satzkette','Jeder schreibt einen Satz.'],surreal:['Surreal','Wortarten wie bei den Surrealisten. Nichts wird verändert.']},
+v:{wfw:['Wort für Wort','Satzbausteine nach Vorgabe.'],www:['Wer-wie-was','8 Fragen, eine Geschichte.'],chain:['Satzkette','Jeder schreibt einen Satz.'],surreal:['Surreal','Wortarten wie bei den Surrealisten. Nichts wird verändert.'],bluff:['Bluff','Erfinde eine Antwort und finde die echte. Online, ab 3 Spielern.']},
 passTo:'Handy weitergeben an',ready:n=>`Ich bin ${n}, los`,turn:'Zug',piece:'Baustein',of:'von',first:'Du fängst an. Niemand hat vorher geschrieben.',seen:'Das sieht man noch (jedes zweite Wort zensiert):',foldedN:n=>`${n} Zeile${n==1?'':'n'} gefaltet`,wanted:'Gesucht:',eg:'Beispiel:',errWord:'Bitte nur ein Wort.',CL:{art:['Begleiter (der, die, ein …)','der'],adj:['Eigenschaftswort','grüne'],noun:['Nomen (Ding, Tier, Person)','Hund'],verb:['Tunwort in er/sie-Form','frisst'],prep:['Verhältniswort (auf, unter, mit …)','unter'],adv:['Wie? (Adverb)','heimlich']},oneSent:'Schreib einen Satz, der darauf folgen könnte',startSent:'Schreib den ersten Satz der Geschichte',fold:'Falten und weitergeben',pick:'Tipp einen Vorschlag an',more:'Andere Vorschläge',errEmpty:'Erst etwas schreiben.',
 reveal:'Aufdecken',next:'Weiter entfalten',all:'Alles aufdecken',result:'Euer Faltsatz',speak:'Vorlesen',big:'Großansicht',close:'Zurück',noTTS:'Die Sprachausgabe startet in dieser Ansicht nicht. Lies den Faltsatz hier groß vor:',copy:'Kopieren',copied:'Kopiert',again:'Nochmal, gleiche Runde',home:'Zur Startseite',
 SL:{person:['Person oder Name','Oma Erna'],verb:['Tunwort in er/sie-Form','tanzt'],adv:['Wie? (Adverb)','heimlich'],place:['Wo? Mit in, im, auf …','im Keller'],time:['Wann?','am Montag'],adj:['Eigenschaft in Grundform','müde'],excl:['Ausruf','Hurra!']},
@@ -132,7 +151,7 @@ Q:[['Wer?','Person oder Name','Oma Erna',40],['Wen traf diese Person?','Mit den,
 story:a=>`${a[0]} traf ${a[1]} ${a[2]}. ${a[0]} trug ${a[3]} und sagte: „${a[4]}“ Die Antwort: „${a[5]}“ Was dann geschah: ${a[6]}. Und die Welt sagte: „${a[7]}“`},
 en:{sub:'Prototype · local mode',pickV:'What are we playing?',players:'Who is playing?',sample:'Sample names, just type over them.',add:'Add player',kid:'Kid',namePh:'Name',settings:'Settings',size:'Sentence length',sizes:['Short','Medium','Long','Random'],rounds:'Rounds',names:'Names when revealing',show:'Show',hide:'Hide',start:'Start game',need:'At least two players with names.',archive:'Hall of fame on this device',example:'Example',empty:'No rounds played yet.',
 fam:'Family round: because a kid is playing, everyone picks from kid-friendly suggestions. Nobody types freely.',
-v:{wfw:['Word by word','Fill sentence slots.'],www:['Consequences','8 questions, one story.'],chain:['Sentence chain','Everyone writes a sentence.'],surreal:['Surreal','Word types like the surrealists. Nothing is changed.']},
+v:{wfw:['Word by word','Fill sentence slots.'],www:['Consequences','8 questions, one story.'],chain:['Sentence chain','Everyone writes a sentence.'],surreal:['Surreal','Word types like the surrealists. Nothing is changed.'],bluff:['Bluff','Invent an answer, spot the real one. Online, 3+ players, German only.']},
 passTo:'Pass the phone to',ready:n=>`I am ${n}, go`,turn:'Turn',piece:'Slot',of:'of',first:'You start. Nobody has written yet.',seen:'Still visible (every other word censored):',foldedN:n=>`${n} line${n==1?'':'s'} folded`,wanted:'Wanted:',eg:'Example:',errWord:'One word only, please.',CL:{art:['Article (the, a …)','the'],adj:['Adjective','green'],noun:['Noun (thing, animal, person)','dog'],verb:['Verb, he/she form','eats'],prep:['Preposition (on, under, with …)','under'],adv:['How? (adverb)','secretly']},oneSent:'Write a sentence that could come next',startSent:'Write the first sentence of the story',fold:'Fold and pass on',pick:'Tap a suggestion',more:'Other suggestions',errEmpty:'Write something first.',
 reveal:'Reveal',next:'Unfold more',all:'Reveal all',result:'Your folded sentence',speak:'Read aloud',big:'Large view',close:'Back',noTTS:'Speech output does not start in this view. Read your folded sentence aloud from here:',copy:'Copy',copied:'Copied',again:'Again, same players',home:'Back to start',
 SL:{person:['Person or name','Grandma Edna'],verb:['Doing word, he/she form','dances'],adv:['How? (adverb)','secretly'],place:['Where? With in, at, on …','in the cellar'],time:['When?','on Monday'],adj:['Describing word','sleepy'],excl:['Exclamation','Hooray!']},
@@ -173,14 +192,27 @@ history:'Bisherige Runden in diesem Raum',noDb:'Der Online-Modus ist noch nicht 
 roomIntro:'Jeder spielt am eigenen Gerät. Einer erstellt den Raum, die anderen treten mit dem Code bei.',shareHint:'Freunde öffnen diese Seite, wählen „Online-Raum“ und geben diesen Code ein.',you:'du',host:'Gastgeber',
 waitHost:'Warte, bis der Gastgeber das Spiel startet.',startGame:'Spiel starten',need2:'Mindestens zwei Spieler nötig.',writing:n=>`${n} schreibt gerade …`,unfolding:'Der Gastgeber entfaltet den Faltsatz …',
 newRound:'Neue Runde',toLobby:'Zurück zur Lobby',leave:'Raum verlassen',writeErr:'Speichern hat nicht geklappt. Bitte Internet prüfen.',slow:'Keine Verbindung zum Raum. Prüfe das Internet.',
-lateJoin:'Die Runde läuft schon. Du bist ab der nächsten Runde dabei.',players:'Im Raum',hostSets:'Einstellungen legt der Gastgeber fest:',nextSoon:'Der Gastgeber startet gleich die nächste Runde.'},
+lateJoin:'Die Runde läuft schon. Du bist ab der nächsten Runde dabei.',players:'Im Raum',hostSets:'Einstellungen legt der Gastgeber fest:',nextSoon:'Der Gastgeber startet gleich die nächste Runde.',
+bLocal:'Bluff spielt ihr im Online-Raum: Jeder tippt und stimmt am eigenen Handy ab.',bGo:'Zum Online-Raum',bNeed3:'Für Bluff braucht ihr mindestens drei Spieler.',bKid:'Bluff gibt es noch nicht als Familienrunde. Bitte „Kind“ ausschalten oder eine andere Variante wählen.',
+bQs:'Fragen',bCat:'Kategorie',bCats:['Gemischt','Wörter','Storys'],bRules:'2 Punkte, wenn du die echte Antwort findest. 1 Punkt für jeden, der auf deinen Bluff hereinfällt.',
+bW:'Fremdwort',bG:'Unglaubliche Geschichte',bQ:'Frage',bMean:'Was bedeutet das?',bWrite:'Deine erfundene Antwort',bSend:'Bluff abgeben',bTruth:'Das ist zu nah an der echten Antwort. Erfinde bitte etwas anderes.',
+bWait:'Warten auf',bVote:'Welche Antwort ist echt?',bVoteHint:'Tipp eine Antwort an. Du kannst wechseln, bis alle abgestimmt haben.',bOwn:'Dein Bluff',bSwap:'Andere Frage',bForceA:'Ohne die Fehlenden abstimmen',bForceV:'Ohne die Fehlenden auflösen',
+bReal:'Die echte Antwort',bBy:'Erfunden von',bFor:'Getippt von',bNone:'Niemand ist darauf hereingefallen.',bNoneT:'Niemand hat sie gefunden.',bScore:'Punktestand',bNext:'Nächste Frage',bFinal:'Zum Endstand',bEnd:'Endstand',bBest:'Bester Bluff',bPts:n=>n===1?'1 Punkt':n+' Punkte',bWin:(n,p,m)=>`${n} ${m?'gewinnen':'gewinnt'} mit ${p.replace('Punkte','Punkten')}.`,bHost:'Der Gastgeber macht gleich weiter.',bRun:'Die Runde läuft gerade.'},
 en:{local:'One phone',online:'Online room',myName:'Your name',kidMe:'I am a kid',create:'Create room',join:'Join',code:'Room code',orJoin:'Or join a room',connecting:'Connecting to the room …',
 history:'Earlier rounds in this room',noDb:'Online mode is not set up yet: the Supabase address and key are missing.',notFound:'This room does not exist. Please check the code.',needName:'Please enter your name first.',
 roomIntro:'Everyone plays on their own device. One person creates the room, the others join with the code.',shareHint:'Friends open this page, choose “Online room” and enter this code.',you:'you',host:'host',
 waitHost:'Waiting for the host to start the game.',startGame:'Start game',need2:'At least two players needed.',writing:n=>`${n} is writing …`,unfolding:'The host is unfolding the sentence …',
 newRound:'New round',toLobby:'Back to lobby',leave:'Leave room',writeErr:'Saving failed. Please check the internet.',slow:'No connection to the room. Check the internet.',
-lateJoin:'This round is already running. You will join from the next round.',players:'In the room',hostSets:'The host sets these:',nextSoon:'The host will start the next round shortly.'}
+lateJoin:'This round is already running. You will join from the next round.',players:'In the room',hostSets:'The host sets these:',nextSoon:'The host will start the next round shortly.',
+bLocal:'Bluff is played in the online room: everyone types and votes on their own phone. The questions are in German for now.',bGo:'Go to online room',bNeed3:'Bluff needs at least three players.',bKid:'Bluff has no family round yet. Please switch off “Kid” or choose another game.',
+bQs:'Questions',bCat:'Category',bCats:['Mixed','Rare words','Stories'],bRules:'2 points for finding the real answer. 1 point for everyone who falls for your bluff.',
+bW:'Rare word',bG:'Unbelievable story',bQ:'Question',bMean:'What does it mean?',bWrite:'Your invented answer',bSend:'Submit bluff',bTruth:'That is too close to the real answer. Please invent something else.',
+bWait:'Waiting for',bVote:'Which answer is real?',bVoteHint:'Tap an answer. You can change it until everyone has voted.',bOwn:'Your bluff',bSwap:'Other question',bForceA:'Vote without the missing players',bForceV:'Reveal without the missing players',
+bReal:'The real answer',bBy:'Invented by',bFor:'Picked by',bNone:'Nobody fell for it.',bNoneT:'Nobody found it.',bScore:'Score',bNext:'Next question',bFinal:'To the final score',bEnd:'Final score',bBest:'Best bluff',bPts:n=>n===1?'1 point':n+' points',bWin:(n,p,m)=>`${n} ${m?'win':'wins'} with ${p}.`,bHost:'The host will continue shortly.',bRun:'A round is running.'}
 };
+/* ---------- Bluff: Begriffe (w) und Geschichten (g), je [Frage, echte Antwort] ---------- */
+const BLUFF={w:[["Petrichor", "Der Geruch von Regen auf trockener Erde"], ["Borborygmus", "Das Knurren und Gluckern im Bauch"], ["Philtrum", "Die Rinne zwischen Nase und Oberlippe"], ["Lunula", "Der helle Halbmond am Ansatz des Fingernagels"], ["Sternutation", "Der Fachbegriff für Niesen"], ["Onychophagie", "Das Kauen an den Fingernägeln"], ["Paraskavedekatriaphobie", "Die Angst vor Freitag, dem 13."], ["Pareidolie", "Das Erkennen von Gesichtern in leblosen Dingen"], ["Prosopagnosie", "Die Unfähigkeit, Menschen am Gesicht zu erkennen"], ["Vexillologie", "Die Lehre von den Flaggen und Fahnen"], ["Kampanologie", "Die Lehre von den Glocken"], ["Pomologie", "Die Lehre von den Obstsorten und dem Obstbau"], ["Oologie", "Die Lehre von den Vogeleiern"], ["Zerevis", "Ein rundes, besticktes Käppchen von Verbindungsstudenten"], ["Schlagschatz", "Der Gewinn, den ein Münzherr beim Prägen von Münzen macht"], ["Blaker", "Ein Wandleuchter mit einem Metallschild, das das Licht zurückwirft"], ["Tjost", "Ein Zweikampf zu Pferd mit Lanzen"], ["Gautschen", "Ein Brauch, bei dem frisch ausgelernte Drucker in Wasser getaucht werden"], ["Hurenkind", "Die letzte Zeile eines Absatzes, die allein oben auf einer neuen Seite steht"], ["Zwiebelfisch", "Ein einzelner Buchstabe, der in der falschen Schriftart gedruckt ist"], ["Ochsenauge", "Ein kleines rundes oder ovales Fenster"], ["Feime", "Ein im Freien aufgeschichteter Haufen aus Stroh oder Getreide"], ["Nestelknüpfen", "Ein Zauber, bei dem man Knoten macht, um etwas zu verhindern oder jemanden zu lähmen"], ["Rossbreiten", "Windarme Meeresgebiete in den Subtropen"], ["Quisquilien", "Belanglose Kleinigkeiten"], ["Embonpoint", "Ein stattlicher Bauch"], ["Gnomon", "Der Stab, der bei einer Sonnenuhr den Schatten wirft"], ["Gösch", "Eine kleine Flagge am Bug eines Schiffes"]],
+g:[["Straßburg, 1518: Hunderte Menschen tanzen tagelang und können nicht aufhören. Was verordnet der Stadtrat zuerst?", "Noch mehr Tanz, mit eigenen Tanzplätzen und Musikern"], ["Boston, 1919: Ein riesiger Tank platzt, und eine meterhohe Welle rast durch die Straßen. Woraus besteht sie?", "Aus Melasse"], ["Australien, 1932: Soldaten rücken mit Maschinengewehren aus und scheitern. Wer war der Gegner?", "Eine Horde Emus"], ["Nils Olav ist Generalmajor der norwegischen Königsgarde. Was ist an ihm ungewöhnlich?", "Er ist ein Königspinguin im Zoo von Edinburgh"], ["Autun, 16. Jahrhundert: Ratten werden vor Gericht geladen und erscheinen nicht. Wie entschuldigt sie ihr Anwalt?", "Der Weg zum Gericht sei wegen der Katzen zu gefährlich"], ["Was ist am Kot des Wombats einzigartig?", "Er ist würfelförmig"], ["Talkeetna in Alaska hatte rund zwanzig Jahre lang einen besonderen Ehrenbürgermeister. Wen?", "Einen Kater namens Stubbs"], ["Paris, 1925: Was gelang dem Hochstapler Victor Lustig?", "Er verkaufte den Eiffelturm an einen Schrotthändler"], ["England, 1726: Mary Toft täuschte sogar Ärzte. Was behauptete sie?", "Sie bringe Kaninchen zur Welt"], ["Olympia 1904: Fred Lorz lief beim Marathon als Erster ins Ziel und wurde disqualifiziert. Warum?", "Er war einen großen Teil der Strecke im Auto mitgefahren"], ["Wofür gab es von 1912 bis 1948 bei Olympia ebenfalls Medaillen?", "Für Kunst, zum Beispiel Malerei, Musik und Literatur"], ["Der Astronom Tycho Brahe hielt einen zahmen Elch. Wie kam das Tier der Überlieferung nach ums Leben?", "Es trank zu viel Bier und stürzte eine Treppe hinunter"], ["Lord Byron durfte an der Universität Cambridge keinen Hund halten. Was tat er?", "Er schaffte sich einen zahmen Bären an"], ["1957 zeigte die BBC eine Reportage aus der Schweiz, auf die viele Zuschauer hereinfielen. Was war zu sehen?", "Die Spaghetti-Ernte von Bäumen"], ["Der Hahn Mike aus Colorado wurde in den 1940ern berühmt. Wodurch?", "Er lebte rund 18 Monate ohne Kopf"], ["Was steckte die CIA in den 1960ern in das Projekt „Acoustic Kitty“?", "Eine Katze mit eingebauter Abhörtechnik"], ["Welche Tiere wollte die US-Armee im Zweiten Weltkrieg mit kleinen Brandsätzen abwerfen?", "Fledermäuse"], ["Ein Anwalt aus Toronto vermachte 1926 einen großen Teil seines Vermögens per Testament. Wem?", "Der Frau, die in den nächsten zehn Jahren die meisten Kinder bekommt"], ["Schweden, 3. September 1967, früh am Morgen: Alle Autos halten an. Warum?", "Das Land stellt von Links- auf Rechtsverkehr um"], ["1866 zog Liechtenstein mit 80 Soldaten in den Krieg. Was erzählt man sich über ihre Rückkehr?", "Es kamen 81 Mann zurück, weil unterwegs einer dazugestoßen war"], ["Kentucky, 1876: Was fiel bei klarem Himmel auf eine Farm herab?", "Fleischstücke"], ["Was schmuggelte der britische Geheimdienst im Zweiten Weltkrieg in Brettspielen zu Kriegsgefangenen?", "Landkarten und Werkzeug für die Flucht"]]};
 const KEY='faltsatz-proto-v1';
 let S;
 const app=document.getElementById('app');
@@ -222,6 +254,8 @@ function header(){document.documentElement.lang=S.lang;document.getElementById('
 function modeSeg(){return `<div class="seg mode">${['local','online'].map(m=>`<button data-act="mode" data-m="${m}" aria-pressed="${S.mode===m}">${o(m)}</button>`).join('')}</div>`;}
 function varBtns(act,cur){const V=t('v');return Object.keys(V).map(k=>`<button class="var" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}"><b>${V[k][0]}</b><span>${V[k][1]}</span></button>`).join('');}
 function setBlocks(act,v,set){let s='';
+  if(v==='bluff'){const seg=(k,l,vals,cur)=>`<div class="set"><label>${l}</label><div class="seg">${vals.map(([r,n])=>`<button data-act="${act}" data-k="${k}" data-r="${r}" aria-pressed="${cur===r}">${n}</button>`).join('')}</div></div>`;
+    return seg('qs',o('bQs'),[3,5,8].map(n=>[n,n]),set.qs||5)+seg('cat',o('bCat'),o('bCats').map((n,i)=>[i,n]),set.cat||0);}
   if(isSlot(v))s+=`<div class="set"><label>${t('size')}</label><div class="seg">${t('sizes').map((z,i)=>`<button data-act="${act}" data-k="size" data-r="${i}" aria-pressed="${set.size===i}">${z}</button>`).join('')}</div></div>`;
   if(v==='chain')s+=`<div class="set"><label>${t('rounds')}</label><div class="seg">${[1,2,3,4].map(r=>`<button data-act="${act}" data-k="rounds" data-r="${r}" aria-pressed="${set.rounds===r}">${r}</button>`).join('')}</div></div>`;
   s+=`<div class="set"><label>${t('names')}</label><div class="seg"><button data-act="${act}" data-k="names" data-r="1" aria-pressed="${set.names!==false}">${t('show')}</button><button data-act="${act}" data-k="names" data-r="0" aria-pressed="${set.names===false}">${t('hide')}</button></div></div>`;
@@ -229,6 +263,7 @@ function setBlocks(act,v,set){let s='';
 function vSetup(){
   const pl=S.players.map((p,i)=>`<div class="row"><input class="name" id="p${i}" data-i="${i}" value="${esc(p.n)}" placeholder="${t('namePh')}" maxlength="20" aria-label="${t('namePh')} ${i+1}"><button class="tog" data-act="kid" data-i="${i}" aria-pressed="${p.k}">${t('kid')}</button><button class="x" data-act="del" data-i="${i}" aria-label="Entfernen">×</button></div>`).join('');
   const arch=[...S.archive.slice().reverse(),...SAMPLE[S.lang]].slice(0,10).map(a=>`<div class="paper"><div class="tag">${esc(t('v')[a.v][0])}${a.ex?' · '+t('example'):''}</div><div class="hand">${esc(a.text)}</div></div>`).join('');
+  if(S.variant==='bluff')return `${modeSeg()}<h2>${t('pickV')}</h2><div class="vars">${varBtns('var',S.variant)}</div><p class="fam" style="margin-top:14px">${o('bLocal')}</p><p class="hint">${o('bRules')}</p><div class="acts"><button class="btn main" data-act="mode" data-m="online">${o('bGo')}</button></div><h3>${t('archive')}</h3><div class="arch">${arch}</div>`;
   return `${modeSeg()}<h2>${t('pickV')}</h2><div class="vars">${varBtns('var',S.variant)}</div>
   <h3>${t('players')}</h3>${pl}<p class="hint">${t('sample')}</p>${family()?`<p class="fam">${t('fam')}</p>`:''}
   <div class="acts"><button class="btn ghost" data-act="add">+ ${t('add')}</button></div>
@@ -280,7 +315,7 @@ function vLobby(){const E=S.on,m=E.meta,host=m.host===E.me,V=t('v');
   const sets=host?`<h2>${t('pickV')}</h2><div class="vars">${varBtns('ovar',m.v)}</div><h3>${t('settings')}</h3><div class="sets">${setBlocks('oset',m.v,m.set||{})}</div>`
    :`<p class="hint">${o('hostSets')} <b>${esc(V[m.v][0])}</b> · ${m.lang.toUpperCase()}</p>`;
   return `<div class="codebox"><p class="lbl">${o('code')}</p><div class="code">${esc(E.code)}</div><p class="hint">${o('shareHint')}</p></div>
-  <h3>${o('players')} (${ids.length})</h3><div class="plist">${plist()}</div>${fam?`<p class="fam">${t('fam')}</p>`:''}
+  <h3>${o('players')} (${ids.length})</h3><div class="plist">${plist()}</div>${fam||m.v==='bluff'?`<p class="fam">${m.v!=='bluff'?t('fam'):fam?o('bKid'):o('bRules')}</p>`:''}
   ${sets}${(m.history||[]).length?`<h3>${o('history')}</h3>${paperList(m.history.slice().reverse())}`:''}<p class="err" id="err" style="color:var(--hl)">${esc(E.err)}</p>
   <div class="acts">${host?`<button class="btn main" data-act="ostart">${o('startGame')}</button>`:`<p class="hint">${o('waitHost')}</p>`}<button class="btn ghost" data-act="oleave">${o('leave')}</button></div>`;}
 function onG(){const m=S.on.meta,r=m.round||0;
@@ -288,12 +323,13 @@ function onG(){const m=S.on.meta,r=m.round||0;
   return{v:m.v,lang:m.lang,tpl:m.tpl||0,fam:!!m.fam,names:m.names!==false,total:m.total||0,order:m.order||[],turns,reveal:m.reveal||0,sug:S.on.sug};}
 const nameOf=id=>S.on.players[id]?.n||'?';
 const paperList=list=>`<div class="arch">${list.map(a=>`<div class="paper"><div class="tag">${esc(t('v')[a.v]?.[0]||'')}${a.ex?' · '+t('example'):''}</div><div class="hand">${esc(a.text)}</div></div>`).join('')}</div>`;
-function doneStory(){const m=S.on.meta;if(!m||m.status!=='play')return null;const g=onG();return g.total&&g.turns.length>=g.total?{r:m.round||0,v:m.v,text:story(g)}:null;}
+function doneStory(){const m=S.on.meta;if(!m||m.status!=='play')return null;if(m.v==='bluff')return bDone();const g=onG();return g.total&&g.turns.length>=g.total?{r:m.round||0,v:m.v,text:story(g)}:null;}
 function keepLocal(d){if(!d)return;const key=S.on.code+'_'+d.r;if(S.archive.some(a=>a.key===key))return;S.archive.push({v:d.v,text:d.text,key});S.archive=S.archive.slice(-30);save();}
 function histWith(){const m=S.on.meta,h=(m.history||[]).slice(),d=doneStory();if(d&&!h.some(x=>x.r===d.r))h.push(d);return h.slice(-30);}
 function vOnline(){const E=S.on,m=E.meta;
   if(!m)return `<div class="paper pass"><p class="lbl">${esc(E.err||o('connecting'))}</p></div><div class="acts"><button class="btn ghost" data-act="oleave">${o('leave')}</button></div>`;
   if(m.status==='lobby')return vLobby();
+  if(m.v==='bluff')return vBluff();
   const g=onG(),host=m.host===E.me;
   if(g.turns.length>=g.total){keepLocal(doneStory());const past=(m.history||[]).filter(x=>x.r!==(m.round||0)).slice().reverse();
     return vReveal(g,nameOf,host?'host':'guest')+(past.length&&g.reveal>=g.turns.length?`<h3>${o('history')}</h3>${paperList(past)}`:'');}
@@ -315,7 +351,7 @@ async function oCreate(){const E=S.on;if(!S.me.n.trim()){E.err=o('needName');ren
   if(!await onInit()){E.busy=false;render();return;}
   let code=genCode();
   try{for(let i=0;i<5;i++){const s=await E.db.doc('rooms/'+code).get();if(!s.exists)break;code=genCode();}}catch(e){}
-  const ok=await wr(E.db.doc('rooms/'+code).set({host:E.me,status:'lobby',v:S.variant,lang:S.lang,set:{size:S.set.size,rounds:S.set.rounds,names:S.set.names!==false},round:0,order:[],tpl:0,fam:false,names:true,total:0,reveal:0,at:Date.now()}))
+  const ok=await wr(E.db.doc('rooms/'+code).set({host:E.me,status:'lobby',v:S.variant,lang:S.lang,set:{size:S.set.size,rounds:S.set.rounds,names:S.set.names!==false,qs:S.set.qs||5,cat:S.set.cat||0},round:0,order:[],tpl:0,fam:false,names:true,total:0,reveal:0,at:Date.now()}))
     &&await wr(E.db.doc(`rooms/${code}/players/${E.me}`).set({n:S.me.n.trim(),k:!!S.me.k,at:Date.now()}));
   E.busy=false;if(ok)enter(code);else render();}
 async function oJoin(){const E=S.on,code=(document.getElementById('cj')?.value||'').trim().toUpperCase();
@@ -339,6 +375,7 @@ async function oLeave(){const E=S.on;for(const u of E.unsub){try{u();}catch(e){}
   if(code&&E.db&&(!m||m.status==='lobby'||!(m.order||[]).includes(E.me))){try{await E.db.doc(`rooms/${code}/players/${E.me}`).delete();}catch(e){}}}
 async function oStart(){const E=S.on,m=E.meta;
   const ids=Object.keys(E.players).sort((a,b)=>(E.players[a].at||0)-(E.players[b].at||0));
+  if(m.v==='bluff'){bStart(ids);return;}
   if(ids.length<2){E.err=o('need2');render();return;}
   const s=Math.floor(Math.random()*ids.length),order=ids.map((_,i)=>ids[(i+s)%ids.length]);
   const set=m.set||{},tpl=pickTpl(m.v,m.lang,set.size??3);
@@ -351,6 +388,73 @@ async function oTurn(text){const E=S.on,m=E.meta,g=onG(),n=g.turns.length;
   if(!await wr(E.db.doc(`rooms/${E.code}/turns/${r}_${String(n).padStart(3,'0')}`).set({round:r,i:n,p:E.me,text})))E.sending=false;}
 function oMeta(patch){const E=S.on;if(E.meta&&E.meta.host===E.me)wr(E.db.doc('rooms/'+E.code).update(patch));}
 
+/* ---------- Bluff (nur Online-Raum) ----------
+   Raum: items = Fragen-IDs der Runde, qi = aktuelle Frage, locks = vom Gastgeber vorzeitig beendete Phasen.
+   Züge: kind 'a' = erfundene Antwort, kind 'v' = Stimme. Die Phase ergibt sich daraus, wer schon abgegeben hat. */
+const bItem=id=>{const x=(BLUFF[id[0]]||[])[+id.slice(1)]||['?','?'];return{cat:id[0],q:x[0],a:x[1]};};
+const bNorm=s=>String(s).toLowerCase().replace(/ß/g,'ss').replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(w=>w&&!['der','die','das','ein','eine','einen','aus','er','sie','es','ist'].includes(w)).join(' ');
+const bHash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0;};
+function bPick(n,cat,used,not){const all=[...(cat!==2?BLUFF.w.map((_,i)=>'w'+i):[]),...(cat!==1?BLUFF.g.map((_,i)=>'g'+i):[])].filter(x=>!(not||[]).includes(x));
+  const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  return[...mix(all.filter(x=>!used.includes(x))),...mix(all.filter(x=>used.includes(x)))].slice(0,n);}
+function bAt(i){const E=S.on,m=E.meta,r=m.round||0,id=m.items[i],key=r+'_'+id,lock=(m.locks||{})[key]||{},it=bItem(id),order=m.order||[];
+  const T_=E.turns.filter(x=>x.round===r&&x.it===id&&order.includes(x.p));
+  const ans=T_.filter(x=>x.kind==='a'&&(!lock.a||lock.a.includes(x.p))).sort((a,b)=>a.p<b.p?-1:1);
+  const aDone=ans.map(x=>x.p),voting=!!lock.a||aDone.length>=order.length;
+  const opts=[{id:'t',text:it.a,own:[],real:true}];
+  for(const x of ans){const same=opts.find(y=>!y.real&&bNorm(y.text)===bNorm(x.text)&&bNorm(x.text));if(same)same.own.push(x.p);else opts.push({id:x.p,text:String(x.text||''),own:[x.p]});}
+  opts.sort((a,b)=>bHash(key+a.id)-bHash(key+b.id));
+  const votes=voting?T_.filter(x=>x.kind==='v'&&(!lock.v||lock.v.includes(x.p))&&opts.some(y=>y.id===x.c&&!y.own.includes(x.p))):[];
+  for(const y of opts)y.by=votes.filter(x=>x.c===y.id).map(x=>x.p);
+  const vDone=votes.map(x=>x.p),show=voting&&(!!lock.v||vDone.length>=order.length);
+  return{key,id,it,order,opts,stage:show?'show':voting?'vote':'write',done:voting?vDone:aDone,mine:T_.find(x=>x.p===E.me&&x.kind==='a'),vote:votes.find(x=>x.p===E.me)?.c};}
+const bState=()=>bAt(S.on.meta.qi||0);
+function bScore(n){const m=S.on.meta,sc={},d={};let best=null;for(const p of m.order)sc[p]=d[p]=0;
+  for(let i=0;i<n;i++){const x=bAt(i);for(const p of m.order)d[p]=0;
+    for(const y of x.opts){if(y.real)for(const p of y.by)d[p]+=2;else{for(const p of y.own)d[p]+=y.by.length;if(y.by.length&&(!best||y.by.length>best.n))best={n:y.by.length,text:y.text,own:y.own,q:x.it.q};}}
+    for(const p of m.order)sc[p]+=d[p];}
+  return{sc,d,best,rank:m.order.slice().sort((a,b)=>sc[b]-sc[a])};}
+const bNames=ids=>ids.map(nameOf).join(', ');
+function bRank(s,delta){return `<ol class="rank">${s.rank.map(p=>`<li><b>${esc(nameOf(p))}</b>${delta&&s.d[p]?`<i>+${s.d[p]}</i>`:''}<span>${s.sc[p]}</span></li>`).join('')}</ol>`;}
+function bWinner(s){const top=s.sc[s.rank[0]],w=s.rank.filter(p=>s.sc[p]===top);return o('bWin')(w.map(nameOf).join(' & '),o('bPts')(top),w.length>1);}
+function bDone(){const m=S.on.meta;if((m.qi||0)<(m.items||[]).length)return null;return{r:m.round||0,v:'bluff',text:bWinner(bScore(m.items.length))};}
+function bStart(ids){const E=S.on,m=E.meta;
+  if(ids.some(id=>E.players[id].k)){E.err=o('bKid');render();return;}
+  if(ids.length<3){E.err=o('bNeed3');render();return;}
+  const set=m.set||{},used=m.used||[],items=bPick(set.qs||5,set.cat||0,used);
+  E.err='';window.scrollTo(0,0);
+  oMeta({history:histWith(),status:'play',round:(m.round||0)+1,order:ids,items,qi:0,used:[...used.filter(x=>!items.includes(x)),...items].slice(-35),locks:{},fam:false,total:0,reveal:0});}
+async function bWrite(kind,data){const E=S.on,m=E.meta,x=bState();if(E.sending||!x.order.includes(E.me))return;
+  if(kind==='a'?x.stage!=='write'||x.mine:x.stage!=='vote'||x.vote===data.c)return;
+  E.sending=true;E.err='';const id=`${x.key}_${kind}_${E.me}`,doc={round:m.round||0,it:x.id,i:m.qi||0,kind,p:E.me,...data};
+  if(await wr(E.db.doc(`rooms/${E.code}/turns/${id}`).set(doc))){E.turns=[...E.turns.filter(y=>!(y.round===doc.round&&y.it===doc.it&&y.kind===kind&&y.p===E.me)),doc];E.sending=false;render();if(kind==='a')window.scrollTo(0,0);}
+  else E.sending=false;}
+function bSubmit(){const w=document.getElementById('w'),e=document.getElementById('err');if(!w)return;
+  const v=cap(w.value.trim().replace(/\s+/g,' ').replace(/[.\s]+$/,''));
+  if(!v){e.textContent=t('errEmpty');return;}
+  if(bNorm(v)===bNorm(bState().it.a)){e.textContent=o('bTruth');return;}
+  bWrite('a',{text:v});}
+function vBluff(){const E=S.on,m=E.meta,host=m.host===E.me,n=m.items.length,qi=m.qi||0,leave=`<button class="btn ghost" data-act="oleave">${o('leave')}</button>`,err=E.err?`<p class="err" style="color:var(--hl)">${esc(E.err)}</p>`:'';
+  if(qi>=n){keepLocal(doneStory());const s=bScore(n);
+    return `<h2>${o('bEnd')}</h2><p class="fam" style="margin-bottom:12px">${esc(bWinner(s))}</p>${bRank(s)}${s.best?`<h3>${o('bBest')}</h3><div class="paper"><p class="lbl">${esc(s.best.q)}</p><div class="hand">${esc(s.best.text)}</div><div class="who">${esc(bNames(s.best.own))} · ${o('bFor')} ${s.best.n}</div></div>`:''}${err}
+    ${host?'':`<p class="hint">${o('nextSoon')}</p>`}<div class="acts">${host?`<button class="btn main" data-act="ostart">${o('newRound')}</button><button class="btn ghost" data-act="olobby">${o('toLobby')}</button>`:''}${leave}</div>`;}
+  const x=bState(),inG=x.order.includes(E.me),miss=x.order.filter(p=>!x.done.includes(p));
+  const head=`<div class="prog"><span>${x.it.cat==='w'?o('bW'):o('bG')}</span><span>${o('bQ')} ${qi+1} ${t('of')} ${n}</span></div>`;
+  const q=x.it.cat==='w'?`<p class="bword" lang="de">${esc(x.it.q)}</p><p class="lbl">${o('bMean')}</p>`:`<p class="bq" lang="de">${esc(x.it.q)}</p>`;
+  const wait=`<p class="hint">${o('bWait')}: <b>${esc(bNames(miss))}</b></p>`;
+  if(x.stage==='write'){const swap=host?`<button class="btn ghost" data-act="bswap">${o('bSwap')}</button>`:'';
+    if(!inG)return `${head}<div class="paper">${q}</div><p class="hint">${o('lateJoin')}</p><div class="acts">${leave}</div>`;
+    if(!x.mine)return `${head}<div class="paper">${q}<form id="f"><textarea class="write" id="w" data-k="${x.key}" rows="3" maxlength="140" autocomplete="off" placeholder="…" aria-label="${o('bWrite')}"></textarea><p class="err" id="err"></p><div class="acts"><button class="btn main" type="submit">${o('bSend')}</button>${swap}</div></form></div>${err}`;
+    return `${head}<div class="paper">${q}<p class="lbl">${o('bOwn')}</p><div class="hand">${esc(x.mine.text)}</div></div>${wait}${err}${host?`<div class="acts">${x.done.length>=2?`<button class="btn ghost" data-act="bforce">${o('bForceA')}</button>`:''}${swap}</div>`:''}`;}
+  if(x.stage==='vote'){
+    return `${head}<div class="paper">${q}</div><h3>${o('bVote')}</h3><p class="hint">${inG?o('bVoteHint'):o('lateJoin')}</p>
+    <div class="opts" lang="de">${x.opts.map(y=>{const own=y.own.includes(E.me);return `<button class="opt" data-act="bvote" data-c="${esc(y.id)}" aria-pressed="${x.vote===y.id}"${own||!inG?' disabled':''}>${esc(y.text)}${own?`<small>${o('bOwn')}</small>`:''}</button>`;}).join('')}</div>
+    ${x.vote||!inG?wait:''}${err}${host&&x.vote?`<div class="acts"><button class="btn ghost" data-act="bforce">${o('bForceV')}</button></div>`:''}`;}
+  const s=bScore(qi+1),real=x.opts.find(y=>y.real),fakes=x.opts.filter(y=>!y.real).sort((a,b)=>b.by.length-a.by.length);
+  return `${head}<div class="paper">${q}</div><div class="opts" lang="de"><div class="opt true">${esc(real.text)}<small>${o('bReal')} · ${real.by.length?`${o('bFor')} ${esc(bNames(real.by))}`:o('bNoneT')}</small></div>
+    ${fakes.map(y=>`<div class="opt">${esc(y.text)}<small>${o('bBy')} ${esc(bNames(y.own))} · ${y.by.length?`${o('bFor')} ${esc(bNames(y.by))}`:o('bNone')}</small></div>`).join('')}</div>
+    <h3>${o('bScore')}</h3>${bRank(s,true)}${err}<div class="acts">${host?`<button class="btn main" data-act="bnext">${qi+1<n?o('bNext'):o('bFinal')}</button>`:`<p class="hint">${o('bHost')}</p>`}</div>`;}
+
 /* ---------- render ---------- */
 let last='';
 function render(){header();
@@ -361,9 +465,9 @@ function render(){header();
   else if(S.screen==='turn')html=vTurn(S.game,S.players[cur(S.game)].n);
   else html=vReveal(S.game,i=>S.players[i]?.n||'',`local`);
   if(html===last)return;
-  const old=document.getElementById('w'),keep=old?old.value:null;
+  const old=document.getElementById('w'),keep=old?old.value:null,ok=old?old.dataset.k:undefined;
   last=html;app.innerHTML=html;
-  const w=document.getElementById('w');if(w){if(keep)w.value=keep;w.focus();}}
+  const w=document.getElementById('w');if(w){if(keep&&w.dataset.k===ok)w.value=keep;w.focus();}}
 function start(){S.players=S.players.filter(p=>p.n.trim());
   if(S.players.length<2){render();document.getElementById('err').textContent=t('need');return;}
   const k=S.players.length,s=Math.floor(Math.random()*k),tpl=pickTpl(S.variant,S.lang,S.set.size);
@@ -375,7 +479,7 @@ function commit(text){if(S.screen==='online'){oTurn(text);return;}
   const g=S.game;g.turns.push({p:cur(g),text});
   if(g.turns.length>=g.total){S.screen='reveal';S.archive.push({v:g.v,text:story(g)});S.archive=S.archive.slice(-30);save();}else S.screen='pass';
   render();window.scrollTo(0,0);}
-function submit(){const w=document.getElementById('w'),e=document.getElementById('err');const v=w.value.trim().replace(/\s+/g,' ');
+function submit(){if(S.screen==='online'&&S.on.meta?.v==='bluff'){bSubmit();return;}const w=document.getElementById('w'),e=document.getElementById('err');const v=w.value.trim().replace(/\s+/g,' ');
   if(!v){e.textContent=t('errEmpty');return;}
   if(curG().v==='surreal'&&v.includes(' ')){e.textContent=t('errWord');return;}commit(v);}
 const curG=()=>S.screen==='online'?onG():S.game;
@@ -417,6 +521,10 @@ app.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b|
   else if(a==='oset'){const k=b.dataset.k;oMeta({set:{[k]:k==='names'?b.dataset.r==='1':+b.dataset.r}});}
   else if(a==='onext'){const m=S.on.meta;oMeta({reveal:(m.reveal||0)+1});}
   else if(a==='oall')oMeta({reveal:onG().turns.length});
+  else if(a==='bvote')bWrite('v',{c:b.dataset.c});
+  else if(a==='bforce'){const x=bState();if(x.stage==='write'&&x.done.length>=2)oMeta({locks:{[x.key]:{a:x.done}}});else if(x.stage==='vote'&&x.done.length)oMeta({locks:{[x.key]:{v:x.done}}});}
+  else if(a==='bswap'){const m=S.on.meta,x=bState();if(x.stage==='write'){const its=m.items.slice();const [n]=bPick(1,m.set?.cat||0,[...(m.used||[]),...its],its);if(n){its[m.qi]=n;oMeta({items:its});}}}
+  else if(a==='bnext'){const x=bState();if(x.stage==='show')oMeta({qi:(S.on.meta.qi||0)+1});}
   else if(a==='olobby')oMeta({history:histWith(),status:'lobby',reveal:0});
 });
 app.addEventListener('submit',ev=>{ev.preventDefault();submit();});

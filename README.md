@@ -5,6 +5,12 @@ Partyspiel nach dem Faltpapier-Prinzip (Cadavre exquis): Reihum schreibt jeder e
 - **Ein Handy:** Alle spielen an einem Gerät und reichen es weiter.
 - **Online-Raum:** Jeder spielt am eigenen Gerät. Einer erstellt einen Raum, die anderen treten mit dem 4-stelligen Code bei. Kein Konto nötig.
 
+## Variante Bluff
+
+Nur im Online-Raum, ab 3 Spielern, Fragen bisher nur auf Deutsch. Alle erfinden eine Antwort auf ein seltenes Wort oder eine kuriose Begebenheit, danach suchen alle die echte Antwort. 2 Punkte für die echte Antwort, 1 Punkt für jeden, der auf den eigenen Bluff hereinfällt.
+
+Die 50 Fragen stehen in `index.html` in der Konstante `BLUFF`: `w` sind Fremdwörter, `g` Geschichten, jeweils `[Frage, echte Antwort]`.
+
 ## Einrichtung des Online-Raums
 
 1. Bei [Supabase](https://supabase.com) ein kostenloses Projekt anlegen.
