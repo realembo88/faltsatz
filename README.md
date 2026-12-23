@@ -9,7 +9,13 @@ Partyspiel nach dem Faltpapier-Prinzip (Cadavre exquis): Reihum schreibt jeder e
 
 Nur im Online-Raum, ab 3 Spielern, Fragen bisher nur auf Deutsch. Alle erfinden eine Antwort auf ein seltenes Wort oder eine kuriose Begebenheit, danach suchen alle die echte Antwort. 2 Punkte für die echte Antwort, 1 Punkt für jeden, der auf den eigenen Bluff hereinfällt.
 
-Die 100 Fragen stehen in `index.html` in der Konstante `BLUFF`: `w` sind Fremdwörter, `g` Geschichten, jeweils `[Frage, echte Antwort]`.
+Die 150 Fragen stehen in `index.html` in der Konstante `BLUFF`: `w` sind Fremdwörter, `g` Geschichten, jeweils `[Frage, echte Antwort]`; `j` sind Ja/Nein-Fragen `[Frage, Ja oder Nein, Erklärung]`, `s` Schätzfragen `[Frage, Zahl, Einheit]`.
+
+Ja/Nein: 1 Punkt für die richtige Antwort. Schätzen: 2 Punkte für den nächsten Tipp, 3 für einen Volltreffer. Beide Kategorien allein gehen schon zu zweit.
+
+## Als App installieren
+
+Android (Chrome): Menü, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“. iPhone: Teilen, dann „Zum Home-Bildschirm“. Der lokale Modus startet auch ohne Internet.
 
 ## Einrichtung des Online-Raums
 
