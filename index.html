@@ -431,11 +431,7 @@ function bAt(i){const E=S.on,m=E.meta,r=m.round||0,id=m.items[i],key=r+'_'+id,lo
     return{key,id,it,order,opts:[],guesses:g.map(y=>({...y,pt:y.d===g[0].d?(y.d===0?3:2):0})),stage:voting?'show':'write',done:aDone,mine:T_.find(x=>x.p===E.me&&x.kind==='a')};}
   const opts=yn?['Ja','Nein'].map(a=>({id:a,text:a,own:[],real:a===it.a})):[{id:'t',text:it.a,own:[],real:true}];
   if(!yn)for(const x of ans){const same=opts.find(y=>!y.real&&bNorm(y.text)===bNorm(x.text)&&bNorm(x.text));if(same)same.own.push(x.p);else opts.push({id:x.p,text:String(x.text||''),own:[x.p]});}
-  if(!yn){opts.sort((a,b)=>bHash(key+a.id)-bHash(key+b.id));
-    // Die echte Antwort steht nie zweimal hintereinander auf demselben Platz. Auf allen Handys gleich berechnet.
-    let j=i-1;while(j>=0&&!'wg'.includes(m.items[j][0]))j--;
-    const at=opts.findIndex(y=>y.real),k=opts.length;
-    if(j>=0&&k>1&&bAt(j).opts.findIndex(y=>y.real)===at){const to=(at+1+bHash(key+'pos')%(k-1))%k;[opts[at],opts[to]]=[opts[to],opts[at]];}}
+  if(!yn)opts.sort((a,b)=>bHash(key+a.id)-bHash(key+b.id)); // zufällig, aber auf allen Handys gleich
   const votes=voting?T_.filter(x=>x.kind==='v'&&(!lock.v||lock.v.includes(x.p))&&opts.some(y=>y.id===x.c&&!y.own.includes(x.p))):[];
   for(const y of opts)y.by=votes.filter(x=>x.c===y.id).map(x=>x.p);
   const vDone=votes.map(x=>x.p),show=voting&&(!!lock.v||vDone.length>=order.length);
