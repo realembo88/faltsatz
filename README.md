@@ -11,7 +11,7 @@ Nur im Online-Raum, ab 3 Spielern, Fragen bisher nur auf Deutsch. Alle erfinden 
 
 Die 150 Fragen stehen in `index.html` in der Konstante `BLUFF`: `w` sind Fremdwörter, `g` Geschichten, jeweils `[Frage, echte Antwort]`; `j` sind Ja/Nein-Fragen `[Frage, Ja oder Nein, Erklärung]`, `s` Schätzfragen `[Frage, Zahl, Einheit]`.
 
-Ja/Nein: 1 Punkt für die richtige Antwort. Schätzen: 2 Punkte für den nächsten Tipp, 3 für einen Volltreffer. Beide Kategorien allein gehen schon zu zweit.
+Ja/Nein: 1 Punkt für die richtige Antwort. Schätzen: 2 Punkte für den nächsten Tipp, 3 für einen Volltreffer. Beide Kategorien allein gehen schon zu zweit. Eine Runde hat 3 bis 20 Durchgänge. „Gemischt“ (Standard) nimmt die vier Kategorien reihum. Die echte Antwort steht nie zweimal hintereinander auf demselben Platz.
 
 ## Als App installieren
 
