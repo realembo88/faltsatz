@@ -152,6 +152,31 @@ button.opt{cursor:pointer}
 .num .write{flex:1}
 .num span{font:700 17px/1.3 Figtree,sans-serif;color:var(--ink)}
 .opt.near{border-color:var(--hl)}
+.btn,.chip,.var,button.opt{transition:transform .12s ease}
+.btn:active,.chip:active,.var:active,button.opt:active{transform:scale(.96)}
+.winner{text-align:center;background:var(--hl);color:var(--ink);border-radius:18px;padding:16px 18px 18px;margin-bottom:14px}
+.winner .cup{display:block;font-size:58px;line-height:1.15}
+.winner .fam{background:none;border:0;padding:0;margin:0;font:800 clamp(22px,6.5vw,30px)/1.2 Figtree,sans-serif;overflow-wrap:anywhere}
+.party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+/* Übergänge: #app bekommt die Klasse nur beim Wechsel der Ansicht, nicht bei jeder Aktualisierung */
+@keyframes in{from{opacity:0;transform:translateY(18px)}}
+@keyframes unfold{from{opacity:0;transform:perspective(700px) rotateX(-80deg)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}65%{opacity:1;transform:scale(1.07)}}
+@keyframes truth{0%{background:var(--paper);color:var(--pen);transform:none}45%{transform:scale(1.05)}}
+@keyframes wobble{20%{transform:rotate(-14deg) scale(1.15)}45%{transform:rotate(12deg) scale(1.15)}70%{transform:rotate(-6deg)}}
+.go>*{animation:in .32s ease-out backwards}
+.go>.paper{animation:unfold .45s ease-out backwards;transform-origin:top}
+.go .line.fresh{animation:unfold .5s ease-out backwards;transform-origin:top}
+.go .opts .opt{animation:in .35s ease-out backwards;animation-delay:calc(.1s + var(--i,0)*.09s)}
+.go.show>.paper{animation:none}
+.go.show .opt.true{animation:in .35s ease-out backwards,truth .6s ease-out 1.1s backwards;animation-delay:calc(.1s + var(--i,0)*.09s),1.1s}
+.go.show .opt small{animation:fade .4s ease-out 1.25s backwards}
+.go.show>.rank.row,.go.show>.sc{animation:fade .4s ease-out 1.6s backwards}
+.go.show .rank.row i{display:inline-block;animation:pop .45s ease-out 1.8s backwards}
+.go.win>.rank li{animation:in .4s ease-out backwards;animation-delay:calc(.2s + var(--i,0)*.35s)}
+.go.win>.winner{animation:pop .6s ease-out var(--w,1s) backwards}
+.go.win .cup{animation:wobble .9s ease-in-out calc(var(--w,1s) + .6s)}
 </style>
 <main id="app" aria-live="polite"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js"></script>
@@ -311,7 +336,7 @@ function vTurn(g,name){const L=T[g.lang],n=g.turns.length,prev=g.turns[n-1];
 function vReveal(g,nameOf,role){const L=T[g.lang],done=g.reveal>=g.turns.length;
   if(S.big)return `<div class="paper big">${S.noTTS?`<p class="notice">${t('noTTS')}</p>`:''}<p class="story">${esc(story(g))}</p></div><div class="acts"><button class="btn main" data-act="close">${t('close')}</button></div>`;
   const lab=i=>g.v==='www'?L.Q[i][0]:g.v==='wfw'?L.SL[slots(g)[i]][0]:g.v==='surreal'?L.CL[slots(g)[i]][0]:'';
-  const lines=g.turns.map((x,i)=>`<div class="line${i<g.reveal?' open':''}">${lab(i)?`<p class="lbl">${esc(lab(i))}</p>`:''}<div class="hand">${esc(x.text)}</div>${g.names?`<div class="who">${esc(nameOf(x.p))}</div>`:''}</div>`).join('');
+  const lines=g.turns.map((x,i)=>`<div class="line${i<g.reveal?' open':''}${i===g.reveal-1?' fresh':''}">${lab(i)?`<p class="lbl">${esc(lab(i))}</p>`:''}<div class="hand">${esc(x.text)}</div>${g.names?`<div class="who">${esc(nameOf(x.p))}</div>`:''}</div>`).join('');
   const share=`<button class="btn main" data-act="speak">${t('speak')}</button><button class="btn ghost" data-act="big">${t('big')}</button><button class="btn ghost" data-act="copy">${t('copy')}</button>`;
   let acts;
   if(role==='local')acts=done?`${share}<button class="btn ghost" data-act="again">${t('again')}</button><button class="btn ghost" data-act="home">${t('home')}</button>`:`<button class="btn main" data-act="next">${t('next')}</button><button class="btn ghost" data-act="all">${t('all')}</button>`;
@@ -443,7 +468,7 @@ function bScore(n){const m=S.on.meta,sc={},d={};let best=null;for(const p of m.o
     for(const p of m.order)sc[p]+=d[p];}
   return{sc,d,best,rank:m.order.slice().sort((a,b)=>sc[b]-sc[a])};}
 const bNames=ids=>ids.map(nameOf).join(', ');
-function bRank(s,delta){return `<ol class="rank${delta?' row':''}">${s.rank.map(p=>`<li><b>${esc(nameOf(p))}</b>${delta&&s.d[p]?`<i>+${s.d[p]}</i>`:''}<span>${s.sc[p]}</span></li>`).join('')}</ol>`;}
+function bRank(s,delta){return `<ol class="rank${delta?' row':''}">${s.rank.map((p,i)=>`<li style="--i:${s.rank.length-1-i}"><b>${esc(nameOf(p))}</b>${delta&&s.d[p]?`<i>+${s.d[p]}</i>`:''}<span>${s.sc[p]}</span></li>`).join('')}</ol>`;}
 function bWinner(s){const top=s.sc[s.rank[0]],w=s.rank.filter(p=>s.sc[p]===top);return o('bWin')(w.map(nameOf).join(' & '),o('bPts')(top),w.length>1);}
 function bDone(){const m=S.on.meta;if((m.qi||0)<(m.items||[]).length)return null;return{r:m.round||0,v:'bluff',text:bWinner(bScore(m.items.length))};}
 function bStart(ids){const E=S.on,m=E.meta;
@@ -465,7 +490,7 @@ function bSubmit(){const w=document.getElementById('w'),e=document.getElementByI
   bWrite('a',{text:v});}
 function vBluff(){const E=S.on,m=E.meta,host=m.host===E.me,n=m.items.length,qi=m.qi||0,leave=`<button class="btn ghost" data-act="oleave">${o('leave')}</button>`,err=E.err?`<p class="err" style="color:var(--hl)">${esc(E.err)}</p>`:'';
   if(qi>=n){keepLocal(doneStory());const s=bScore(n);
-    return `<h2>${o('bEnd')}</h2><p class="fam" style="margin-bottom:12px">${esc(bWinner(s))}</p>${bRank(s)}${s.best?`<h3>${o('bBest')}</h3><div class="paper"><p class="lbl">${esc(s.best.q)}</p><div class="hand">${esc(s.best.text)}</div><div class="who">${esc(bNames(s.best.own))} · ${o('bFor')} ${s.best.n}</div></div>`:''}${err}
+    return `<h2>${o('bEnd')}</h2><div class="winner" style="--w:${(.35+s.rank.length*.35).toFixed(2)}s"><span class="cup" aria-hidden="true">🏆</span><p class="fam">${esc(bWinner(s))}</p></div>${bRank(s)}${s.best?`<h3>${o('bBest')}</h3><div class="paper"><p class="lbl">${esc(s.best.q)}</p><div class="hand">${esc(s.best.text)}</div><div class="who">${esc(bNames(s.best.own))} · ${o('bFor')} ${s.best.n}</div></div>`:''}${err}
     ${host?'':`<p class="hint">${o('nextSoon')}</p>`}<div class="acts">${host?`<button class="btn main" data-act="ostart">${o('newRound')}</button><button class="btn ghost" data-act="olobby">${o('toLobby')}</button>`:''}${leave}</div>`;}
   const x=bState(),inG=x.order.includes(E.me),miss=x.order.filter(p=>!x.done.includes(p));
   const head=`<div class="prog"><span>${o({w:'bW',g:'bG',j:'bJ',s:'bS'}[x.it.cat]||'bQ')}</span><span>${o('bQ')} ${qi+1} ${t('of')} ${n}</span></div>`;
@@ -479,18 +504,33 @@ function vBluff(){const E=S.on,m=E.meta,host=m.host===E.me,n=m.items.length,qi=m
     return `${head}<div class="paper">${q}<p class="lbl">${o(est?'bNum':'bOwn')}</p><div class="hand">${est?esc(bFmt(x.mine.text)+' '+x.it.x):esc(x.mine.text)}</div></div>${wait}${err}${host?`<div class="acts">${x.done.length>=2?`<button class="btn ghost" data-act="bforce">${o(est?'bForceS':'bForceA')}</button>`:''}${swap}</div>`:''}`;}
   if(x.stage==='vote'){
     return `${head}<div class="paper">${q}</div><h3>${o(yn?'bJv':'bVote')}</h3><p class="hint">${inG?o('bVoteHint'):o('lateJoin')}</p>
-    <div class="opts${yn?' two':''}" lang="de">${x.opts.map(y=>{const own=y.own.includes(E.me);return `<button class="opt" data-act="bvote" data-c="${esc(y.id)}" aria-pressed="${x.vote===y.id}"${own||!inG?' disabled':''}>${esc(jt(y))}${own?`<small>${o('bOwn')}</small>`:''}</button>`;}).join('')}</div>
+    <div class="opts${yn?' two':''}" lang="de">${x.opts.map((y,i)=>{const own=y.own.includes(E.me);return `<button class="opt" style="--i:${i}" data-act="bvote" data-c="${esc(y.id)}" aria-pressed="${x.vote===y.id}"${own||!inG?' disabled':''}>${esc(jt(y))}${own?`<small>${o('bOwn')}</small>`:''}</button>`;}).join('')}</div>
     ${x.vote||!inG?wait:''}${err}${host&&(x.vote||yn)?`<div class="acts">${x.vote?`<button class="btn ghost" data-act="bforce">${o('bForceV')}</button>`:''}${yn?swap:''}</div>`:''}`;}
-  const s=bScore(qi+1),score=`<h3>${o('bScore')}</h3>${bRank(s,true)}`;
+  const s=bScore(qi+1),score=`<h3 class="sc">${o('bScore')}</h3>${bRank(s,true)}`;
   const foot=`${err}<div class="acts">${host?`<button class="btn main" data-act="bnext">${qi+1<n?o('bNext'):o('bFinal')}</button>`:`<p class="hint">${o('bHost')}</p>`}</div>`;
-  if(est)return `${head}${score}<div class="paper">${q}</div><div class="opts"><div class="opt true">${esc(bFmt(x.it.a)+' '+x.it.x)}<small>${o('bReal')}</small></div></div><h3>${o('bGuess')}</h3><div class="opts" style="margin-top:0">${x.guesses.map(g=>`<div class="opt${g.pt?' near':''}">${esc(bFmt(g.n))}<small>${esc(nameOf(g.p))}${g.pt?` · +${g.pt}`:''}</small></div>`).join('')}</div>${foot}`;
+  if(est)return `${head}${score}<div class="paper">${q}</div><div class="opts"><div class="opt true">${esc(bFmt(x.it.a)+' '+x.it.x)}<small>${o('bReal')}</small></div></div><h3>${o('bGuess')}</h3><div class="opts" style="margin-top:0">${x.guesses.map((g,i)=>`<div class="opt${g.pt?' near':''}" style="--i:${i+1}">${esc(bFmt(g.n))}<small>${esc(nameOf(g.p))}${g.pt?` · +${g.pt}`:''}</small></div>`).join('')}</div>${foot}`;
   // Gleiche Reihenfolge wie bei der Abstimmung, die echte Antwort ist nur farbig markiert.
-  return `${head}${score}<div class="paper">${q}</div><div class="opts" lang="de">${x.opts.map(y=>{const by=esc(bNames(y.by));
-    if(yn)return `<div class="opt${y.real?' true':''}">${esc(jt(y))}${y.real?`<small lang="de">${esc(x.it.x)}</small>`:''}<small>${y.by.length?`${o(y.real?'bRight':'bFor')}${y.real?':':''} ${by}`:o(y.real?'bNoneR':'bNoneG')}</small></div>`;
-    return y.real?`<div class="opt true">${esc(y.text)}<small>${o('bReal')} · ${y.by.length?`${o('bFor')} ${by}`:o('bNoneT')}</small></div>`:`<div class="opt">${esc(y.text)}<small>${o('bBy')} ${esc(bNames(y.own))} · ${y.by.length?`${o('bFor')} ${by}`:o('bNone')}</small></div>`;}).join('')}</div>${foot}`;}
+  return `${head}${score}<div class="paper">${q}</div><div class="opts" lang="de">${x.opts.map((y,i)=>{const at=`style="--i:${i}"`,by=esc(bNames(y.by));
+    if(yn)return `<div class="opt${y.real?' true':''}" ${at}>${esc(jt(y))}${y.real?`<small lang="de">${esc(x.it.x)}</small>`:''}<small>${y.by.length?`${o(y.real?'bRight':'bFor')}${y.real?':':''} ${by}`:o(y.real?'bNoneR':'bNoneG')}</small></div>`;
+    return y.real?`<div class="opt true" ${at}>${esc(y.text)}<small>${o('bReal')} · ${y.by.length?`${o('bFor')} ${by}`:o('bNoneT')}</small></div>`:`<div class="opt" ${at}>${esc(y.text)}<small>${o('bBy')} ${esc(bNames(y.own))} · ${y.by.length?`${o('bFor')} ${by}`:o('bNone')}</small></div>`;}).join('')}</div>${foot}`;}
 
 /* ---------- render ---------- */
-let last='',bSeen='';
+let last='',bSeen='',scene=null;
+/* Name der aktuellen Ansicht: Ändert er sich, läuft einmal ein Übergang. Zweiter Teil: Art der Animation. */
+function sceneNow(){const m=S.on.meta;
+  if(S.screen==='online'){if(!m)return['wait',''];if(m.status==='lobby')return['lobby',''];
+    if(m.v==='bluff'){const q=m.qi||0,k=`${m.round}_${q}_${m.items[q]}`;if(q>=m.items.length)return[k+'win','win'];const x=bState();return[k+x.stage+(x.stage==='write'&&!!x.mine),x.stage==='show'?'show':''];}
+    return[`${m.round}_${S.on.turns.filter(x=>x.round===(m.round||0)).length}_${m.reveal||0}`,''];}
+  return[S.screen+(S.screen==='setup'?S.mode:`${S.game?.turns.length}_${S.game?.reveal}`),''];}
+function confetti(delay){document.querySelector('.party')?.remove();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const c=document.createElement('canvas'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,col=['#ffe14d','#fffdf8','#ff7a90','#6fe3c1','#8fb0ff'];
+  c.className='party';c.setAttribute('aria-hidden','true');document.body.append(c);
+  const P=Array.from({length:130},(_,i)=>{const l=i%2;return{x:l?0:W,y:H*.75,vx:(l?1:-1)*(.15+Math.random()*.75)*W,vy:-(.75+Math.random()*.75)*H,r:5+Math.random()*6,a:Math.random()*6,s:(Math.random()-.5)*12,c:col[i%col.length]};});
+  let t0=0,p=0;const step=now=>{if(!c.isConnected)return;if(!t0)t0=p=now+delay;const d=Math.max(0,Math.min(.04,(now-p)/1000));if(now>p)p=now;
+    x.clearRect(0,0,W,H);if(now>t0){const f=Math.min(1,Math.max(0,(3600-(now-t0))/700));x.globalAlpha=f;
+      for(const q of P){q.vy+=H*1.15*d;q.vx*=1-1.1*d;q.x+=q.vx*d;q.y+=q.vy*d;q.a+=q.s*d;x.save();x.translate(q.x,q.y);x.rotate(q.a);x.scale(1,Math.cos(q.a*1.7));x.fillStyle=q.c;x.fillRect(-q.r,-q.r*.6,q.r*2,q.r*1.2);x.restore();}
+      if(now-t0>3600){c.remove();return;}}
+    requestAnimationFrame(step);};requestAnimationFrame(step);}
 function render(){header();
   let html;
   if(S.screen==='online')html=vOnline();
@@ -500,7 +540,9 @@ function render(){header();
   else html=vReveal(S.game,i=>S.players[i]?.n||'',`local`);
   if(html===last)return;
   const old=document.getElementById('w'),keep=old?old.value:null,ok=old?old.dataset.k:undefined;
+  const[sc,kind]=sceneNow(),neu=scene!==null&&sc!==scene;scene=sc;app.className=neu?('go '+kind).trim():'';
   last=html;app.innerHTML=html;
+  if(neu){document.querySelector('.party')?.remove();if(kind==='win'){const s=bScore(S.on.meta.items.length);if(s.sc[s.rank[0]]>0)confetti(700+s.rank.length*350);}}
   const w=document.getElementById('w');if(w){if(keep&&w.dataset.k===ok)w.value=keep;w.focus();}
   // Bei Auflösung und neuer Frage nach oben, damit Punktestand und Frage sichtbar sind.
   const m=S.screen==='online'&&S.on.meta,pos=m&&m.v==='bluff'&&m.status==='play'?`${m.round}_${m.qi}_${(m.qi||0)<m.items.length&&bState().stage==='show'}`:'';
