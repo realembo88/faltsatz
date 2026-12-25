@@ -157,6 +157,10 @@ button.opt{cursor:pointer}
 .winner{text-align:center;background:var(--hl);color:var(--ink);border-radius:18px;padding:16px 18px 18px;margin-bottom:14px}
 .winner .cup{display:block;font-size:58px;line-height:1.15}
 .winner .fam{background:none;border:0;padding:0;margin:0;font:800 clamp(22px,6.5vw,30px)/1.2 Figtree,sans-serif;overflow-wrap:anywhere}
+.timer{position:relative;height:26px;border-radius:999px;background:var(--soft);overflow:hidden;margin-bottom:12px}
+.timer i{position:absolute;inset:0 auto 0 0;width:100%;background:var(--hl);opacity:.38;transition:width .25s linear}
+.timer b{position:relative;display:block;text-align:center;font:800 15px/26px Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.timer.low i{background:#ff7a90;opacity:.85}
 .yay{width:fit-content;margin:0 auto 14px;background:var(--hl);color:var(--ink);border-radius:999px;padding:7px 20px;font:800 20px/1.3 Figtree,sans-serif}
 .go.show>.yay{animation:pop .5s ease-out 1.5s backwards}
 .acts.stick{position:sticky;bottom:12px;z-index:2}
@@ -242,7 +246,7 @@ waitHost:'Warte, bis der Gastgeber das Spiel startet.',startGame:'Spiel starten'
 newRound:'Neue Runde',toLobby:'Zurück zur Lobby',leave:'Raum verlassen',writeErr:'Speichern hat nicht geklappt. Bitte Internet prüfen.',slow:'Keine Verbindung zum Raum. Prüfe das Internet.',
 lateJoin:'Die Runde läuft schon. Du bist ab der nächsten Runde dabei.',players:'Im Raum',hostSets:'Einstellungen legt der Gastgeber fest:',nextSoon:'Der Gastgeber startet gleich die nächste Runde.',
 bLocal:'Bluff spielt ihr im Online-Raum: Jeder tippt und stimmt am eigenen Handy ab.',bGo:'Zum Online-Raum',bNeed3:'Für Bluff braucht ihr mindestens drei Spieler.',bKid:'Bluff gibt es noch nicht als Familienrunde. Bitte „Kind“ ausschalten oder eine andere Variante wählen.',
-bQs:'Durchgänge pro Runde',bCat:'Kategorie',bCats:['Gemischt','Wörter','Storys','Ja/Nein','Schätzen'],bJ:'Ja oder Nein?',bS:'Schätzfrage',bJv:'Was stimmt?',bRight:'Richtig getippt',bNoneR:'Niemand lag richtig.',bNum:'Deine Schätzung',bNumSend:'Schätzung abgeben',bNumErr:'Bitte nur eine Zahl eingeben, zum Beispiel 1500.',bForceS:'Ohne die Fehlenden auflösen',bYes:'Ja',bNo:'Nein',bGuess:'Eure Schätzungen',bNoneG:'Niemand hat das getippt.',bRules:'Bluffen: 3 Punkte für die echte Antwort, 1 Punkt für jeden, der auf deinen Bluff hereinfällt. Ja/Nein: 2 Punkte. Schätzen: 2 Punkte für den nächsten Tipp, 4 für einen Volltreffer.',bYay:'Richtig!',bHit:'Volltreffer!',
+bQs:'Durchgänge pro Runde',bTm:'Antwortzeit',bTmOff:'Aus',bUp:'Zeit ist um',bCat:'Kategorie',bCats:['Gemischt','Wörter','Storys','Ja/Nein','Schätzen'],bJ:'Ja oder Nein?',bS:'Schätzfrage',bJv:'Was stimmt?',bRight:'Richtig getippt',bNoneR:'Niemand lag richtig.',bNum:'Deine Schätzung',bNumSend:'Schätzung abgeben',bNumErr:'Bitte nur eine Zahl eingeben, zum Beispiel 1500.',bForceS:'Ohne die Fehlenden auflösen',bYes:'Ja',bNo:'Nein',bGuess:'Eure Schätzungen',bNoneG:'Niemand hat das getippt.',bRules:'Bluffen: 3 Punkte für die echte Antwort, 1 Punkt für jeden, der auf deinen Bluff hereinfällt. Ja/Nein: 2 Punkte. Schätzen: 2 Punkte für den nächsten Tipp, 4 für einen Volltreffer.',bYay:'Richtig!',bHit:'Volltreffer!',
 bW:'Fremdwort',bG:'Unglaubliche Geschichte',bQ:'Frage',bMean:'Was bedeutet das?',bWrite:'Deine erfundene Antwort',bSend:'Bluff abgeben',bTruth:'Das ist zu nah an der echten Antwort. Erfinde bitte etwas anderes.',
 bWait:'Warten auf',bVote:'Welche Antwort ist echt?',bVoteHint:'Wähle eine Antwort und bestätige sie.',bOk:'Auswahl bestätigen',bOkd:'Bestätigt. Du kannst noch wechseln, bis alle bestätigt haben.',bNew:'Neue Auswahl noch nicht bestätigt. Bis dahin zählt die bisherige.',bEdit:'Antwort ändern',bOwn:'Dein Bluff',bSwap:'Andere Frage',bForceA:'Ohne die Fehlenden abstimmen',bForceV:'Ohne die Fehlenden auflösen',
 bReal:'Die echte Antwort',bBy:'Erfunden von',bFor:'Getippt von',bNone:'Niemand ist darauf hereingefallen.',bNoneT:'Niemand hat sie gefunden.',bScore:'Punktestand',bNext:'Nächste Frage',bFinal:'Zum Endstand',bEnd:'Endstand',bBest:'Bester Bluff',bPts:n=>n===1?'1 Punkt':n+' Punkte',bWin:(n,p,m)=>`${n} ${m?'gewinnen':'gewinnt'} mit ${p.replace('Punkte','Punkten')}.`,bHost:'Der Gastgeber macht gleich weiter.',bRun:'Die Runde läuft gerade.'},
@@ -253,7 +257,7 @@ waitHost:'Waiting for the host to start the game.',startGame:'Start game',need2:
 newRound:'New round',toLobby:'Back to lobby',leave:'Leave room',writeErr:'Saving failed. Please check the internet.',slow:'No connection to the room. Check the internet.',
 lateJoin:'This round is already running. You will join from the next round.',players:'In the room',hostSets:'The host sets these:',nextSoon:'The host will start the next round shortly.',
 bLocal:'Bluff is played in the online room: everyone types and votes on their own phone. The questions are in German for now.',bGo:'Go to online room',bNeed3:'Bluff needs at least three players.',bKid:'Bluff has no family round yet. Please switch off “Kid” or choose another game.',
-bQs:'Questions per round',bCat:'Category',bCats:['Mixed','Words','Stories','Yes/no','Estimate'],bJ:'Yes or no?',bS:'Estimate',bJv:'What is true?',bRight:'Correct',bNoneR:'Nobody got it right.',bNum:'Your estimate',bNumSend:'Submit estimate',bNumErr:'Please enter a number only, for example 1500.',bForceS:'Reveal without the missing players',bYes:'Yes',bNo:'No',bGuess:'Your estimates',bNoneG:'Nobody picked this.',bRules:'Bluffing: 3 points for the real answer, 1 point for everyone who falls for your bluff. Yes/no: 2 points. Estimates: 2 points for the closest, 4 for an exact hit.',bYay:'Correct!',bHit:'Spot on!',
+bQs:'Questions per round',bTm:'Time to answer',bTmOff:'Off',bUp:'Time is up',bCat:'Category',bCats:['Mixed','Words','Stories','Yes/no','Estimate'],bJ:'Yes or no?',bS:'Estimate',bJv:'What is true?',bRight:'Correct',bNoneR:'Nobody got it right.',bNum:'Your estimate',bNumSend:'Submit estimate',bNumErr:'Please enter a number only, for example 1500.',bForceS:'Reveal without the missing players',bYes:'Yes',bNo:'No',bGuess:'Your estimates',bNoneG:'Nobody picked this.',bRules:'Bluffing: 3 points for the real answer, 1 point for everyone who falls for your bluff. Yes/no: 2 points. Estimates: 2 points for the closest, 4 for an exact hit.',bYay:'Correct!',bHit:'Spot on!',
 bW:'Rare word',bG:'Unbelievable story',bQ:'Question',bMean:'What does it mean?',bWrite:'Your invented answer',bSend:'Submit bluff',bTruth:'That is too close to the real answer. Please invent something else.',
 bWait:'Waiting for',bVote:'Which answer is real?',bVoteHint:'Pick an answer and confirm it.',bOk:'Confirm choice',bOkd:'Confirmed. You can still switch until everyone has confirmed.',bNew:'New choice not confirmed yet. Until then your previous one counts.',bEdit:'Edit answer',bOwn:'Your bluff',bSwap:'Other question',bForceA:'Vote without the missing players',bForceV:'Reveal without the missing players',
 bReal:'The real answer',bBy:'Invented by',bFor:'Picked by',bNone:'Nobody fell for it.',bNoneT:'Nobody found it.',bScore:'Score',bNext:'Next question',bFinal:'To the final score',bEnd:'Final score',bBest:'Best bluff',bPts:n=>n===1?'1 point':n+' points',bWin:(n,p,m)=>`${n} ${m?'win':'wins'} with ${p}.`,bHost:'The host will continue shortly.',bRun:'A round is running.'}
@@ -305,8 +309,8 @@ function header(){document.documentElement.lang=S.lang;document.getElementById('
 function modeSeg(){return `<div class="seg mode">${['local','online'].map(m=>`<button data-act="mode" data-m="${m}" aria-pressed="${S.mode===m}">${o(m)}</button>`).join('')}</div>`;}
 function varBtns(act,cur){const V=t('v');return Object.keys(V).map(k=>`<button class="var" data-act="${act}" data-v="${k}" aria-pressed="${cur===k}"><b>${V[k][0]}</b><span>${V[k][1]}</span></button>`).join('');}
 function setBlocks(act,v,set){let s='';
-  if(v==='bluff'){const seg=(k,l,vals,cur)=>`<div class="set${k==='cat'||k==='qs'?' wide':''}"><label>${l}</label><div class="seg">${vals.map(([r,n])=>`<button data-act="${act}" data-k="${k}" data-r="${r}" aria-pressed="${cur===r}">${n}</button>`).join('')}</div></div>`;
-    return seg('qs',o('bQs'),[3,5,8,10,15,20].map(n=>[n,n]),set.qs||5)+seg('cat',o('bCat'),o('bCats').map((n,i)=>[i,n]),set.cat||0);}
+  if(v==='bluff'){const seg=(k,l,vals,cur)=>`<div class="set${['cat','qs','tm'].includes(k)?' wide':''}"><label>${l}</label><div class="seg">${vals.map(([r,n])=>`<button data-act="${act}" data-k="${k}" data-r="${r}" aria-pressed="${cur===r}">${n}</button>`).join('')}</div></div>`;
+    return seg('qs',o('bQs'),[3,5,8,10,15,20].map(n=>[n,n]),set.qs||5)+seg('tm',o('bTm'),[0,30,60,90].map(n=>[n,n?n+' s':o('bTmOff')]),set.tm||0)+seg('cat',o('bCat'),o('bCats').map((n,i)=>[i,n]),set.cat||0);}
   if(isSlot(v))s+=`<div class="set"><label>${t('size')}</label><div class="seg">${t('sizes').map((z,i)=>`<button data-act="${act}" data-k="size" data-r="${i}" aria-pressed="${set.size===i}">${z}</button>`).join('')}</div></div>`;
   if(v==='chain')s+=`<div class="set"><label>${t('rounds')}</label><div class="seg">${[1,2,3,4].map(r=>`<button data-act="${act}" data-k="rounds" data-r="${r}" aria-pressed="${set.rounds===r}">${r}</button>`).join('')}</div></div>`;
   s+=`<div class="set"><label>${t('names')}</label><div class="seg"><button data-act="${act}" data-k="names" data-r="1" aria-pressed="${set.names!==false}">${t('show')}</button><button data-act="${act}" data-k="names" data-r="0" aria-pressed="${set.names===false}">${t('hide')}</button></div></div>`;
@@ -402,7 +406,7 @@ async function oCreate(){const E=S.on;if(!S.me.n.trim()){E.err=o('needName');ren
   if(!await onInit()){E.busy=false;render();return;}
   let code=genCode();
   try{for(let i=0;i<5;i++){const s=await E.db.doc('rooms/'+code).get();if(!s.exists)break;code=genCode();}}catch(e){}
-  const ok=await wr(E.db.doc('rooms/'+code).set({host:E.me,status:'lobby',v:S.variant,lang:S.lang,set:{size:S.set.size,rounds:S.set.rounds,names:S.set.names!==false,qs:S.set.qs||5,cat:S.set.cat||0},round:0,order:[],tpl:0,fam:false,names:true,total:0,reveal:0,at:Date.now()}))
+  const ok=await wr(E.db.doc('rooms/'+code).set({host:E.me,status:'lobby',v:S.variant,lang:S.lang,set:{size:S.set.size,rounds:S.set.rounds,names:S.set.names!==false,qs:S.set.qs||5,cat:S.set.cat||0,tm:S.set.tm||0},round:0,order:[],tpl:0,fam:false,names:true,total:0,reveal:0,at:Date.now()}))
     &&await wr(E.db.doc(`rooms/${code}/players/${E.me}`).set({n:S.me.n.trim(),k:!!S.me.k,at:Date.now()}));
   E.busy=false;if(ok)enter(code);else render();}
 async function oJoin(){const E=S.on,code=(document.getElementById('cj')?.value||'').trim().toUpperCase();
@@ -493,12 +497,26 @@ function bSubmit(){const w=document.getElementById('w'),e=document.getElementByI
   if(!v){e.textContent=t('errEmpty');return;}
   if(bNorm(v)===bNorm(bState().it.a)){e.textContent=o('bTruth');return;}
   bWrite('a',{text:v});}
+/* Antwortzeit: Jedes Handy zählt selbst ab dem Moment, in dem es die Phase sieht. Bei null gibt es ab, was dasteht;
+   der Gastgeber beendet die Phase kurz danach, damit auch späte Abgaben noch ankommen. */
+function bTick(){const E=S.on,m=E.meta;if(S.screen!=='online'||!m||m.v!=='bluff'||m.status!=='play'||!m.set?.tm||(m.qi||0)>=m.items.length)return;
+  const x=bState();if(x.stage==='show')return;const now=Date.now(),k=E.code+x.key+x.stage;
+  if(E.tm?.k!==k){let t=now;try{const z=JSON.parse(sessionStorage.getItem('fs-tm'));if(z&&z.k===k)t=z.t;else sessionStorage.setItem('fs-tm',JSON.stringify({k,t}));}catch(e){}E.tm={k,t,next:0,force:0};}
+  const all=m.set.tm*1000,left=E.tm.t+all-now,el=document.getElementById('tm');
+  if(el){el.children[0].style.width=Math.max(0,left/all*100)+'%';el.children[1].textContent=left>0?Math.ceil(left/1000):o('bUp');el.classList.toggle('low',left<=10000);}
+  if(left>0)return;
+  if(now>=E.tm.next&&x.order.includes(E.me)){E.tm.next=now+1000;const w=document.getElementById('w');
+    if(x.stage==='write'){if(!x.mine&&w&&w.value.trim())bSubmit();}
+    else if(E.pick?.k===x.key&&E.pick.c!==x.vote)bWrite('v',{c:E.pick.c});}
+  if(m.host===E.me&&left<-4000&&now>=E.tm.force){E.tm.force=now+4000;
+    oMeta({locks:{[x.key]:x.stage==='vote'?{v:x.done}:x.done.length||x.it.cat==='s'?{a:x.done}:{a:[],v:[]}}});}}
+setInterval(bTick,250);
 function vBluff(){const E=S.on,m=E.meta,host=m.host===E.me,n=m.items.length,qi=m.qi||0,leave=`<button class="btn ghost" data-act="oleave">${o('leave')}</button>`,err=E.err?`<p class="err" style="color:var(--hl)">${esc(E.err)}</p>`:'';
   if(qi>=n){keepLocal(doneStory());const s=bScore(n);
     return `<h2>${o('bEnd')}</h2><div class="winner" style="--w:${(.35+s.rank.length*.35).toFixed(2)}s"><span class="cup" aria-hidden="true">🏆</span><p class="fam">${esc(bWinner(s))}</p></div>${bRank(s)}${s.best?`<h3>${o('bBest')}</h3><div class="paper"><p class="lbl">${esc(s.best.q)}</p><div class="hand">${esc(s.best.text)}</div><div class="who">${esc(bNames(s.best.own))} · ${o('bFor')} ${s.best.n}</div></div>`:''}${err}
     ${host?'':`<p class="hint">${o('nextSoon')}</p>`}<div class="acts">${host?`<button class="btn main" data-act="ostart">${o('newRound')}</button><button class="btn ghost" data-act="olobby">${o('toLobby')}</button>`:''}${leave}</div>`;}
   const x=bState(),inG=x.order.includes(E.me),miss=x.order.filter(p=>!x.done.includes(p));
-  const head=`<div class="prog"><span>${o({w:'bW',g:'bG',j:'bJ',s:'bS'}[x.it.cat]||'bQ')}</span><span>${o('bQ')} ${qi+1} ${t('of')} ${n}</span></div>`;
+  const head=`<div class="prog"><span>${o({w:'bW',g:'bG',j:'bJ',s:'bS'}[x.it.cat]||'bQ')}</span><span>${o('bQ')} ${qi+1} ${t('of')} ${n}</span></div>${m.set?.tm&&x.stage!=='show'?'<div class="timer" id="tm" aria-hidden="true"><i></i><b></b></div>':''}`;
   const q=x.it.cat==='w'?`<p class="bword" lang="de">${esc(x.it.q)}</p><p class="lbl">${o('bMean')}</p>`:`<p class="bq" lang="de">${esc(x.it.q)}</p>`;
   const wait=`<p class="hint">${o('bWait')}: <b>${esc(bNames(miss))}</b></p>`;
   const swap=host&&!(m.set?.cat===4&&n>=BLUFF.s.length)?`<button class="btn ghost" data-act="bswap">${o('bSwap')}</button>`:'',est=x.it.cat==='s',yn=x.it.cat==='j',jt=y=>yn?o(y.id==='Ja'?'bYes':'bNo'):y.text;
@@ -546,7 +564,7 @@ function render(){header();
   if(html===last)return;
   const old=document.getElementById('w'),keep=old?old.value:null,ok=old?old.dataset.k:undefined;
   const[sc,kind]=sceneNow(),neu=scene!==null&&sc!==scene;scene=sc;app.className=neu?('go '+kind).trim():'';
-  last=html;app.innerHTML=html;
+  last=html;app.innerHTML=html;bTick();
   if(neu){document.querySelector('.party')?.remove();if(kind==='win'){const s=bScore(S.on.meta.items.length);if(s.sc[s.rank[0]]>0)confetti(700+s.rank.length*350);}}
   const w=document.getElementById('w');if(w){if(keep&&w.dataset.k===ok)w.value=keep;w.focus();try{w.setSelectionRange(w.value.length,w.value.length);}catch(e){}}
   // Bei Auflösung und neuer Frage nach oben, damit Punktestand und Frage sichtbar sind.
