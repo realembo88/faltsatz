@@ -91,6 +91,7 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 10px}
 .arch .hand{font-size:24px}
 .tag{font-size:12px;color:#5b6180}
 .pass{text-align:center;padding:24px 16px 28px}
+.pass .fold{margin-left:-16px;margin-right:-16px}
 .pass .hand{font-size:clamp(44px,13vw,64px);line-height:1.1;margin:6px 0 14px}
 .prog{display:flex;justify-content:space-between;color:var(--dim);font-size:14px;margin-bottom:10px}
 .line{max-height:0;opacity:0;overflow:hidden;transition:max-height .55s ease,opacity .55s ease}
@@ -419,7 +420,7 @@ function vSheets(){const E=S.on,m=E.meta,x=pState(),host=m.host===E.me,g=onG(),l
   const prog=`<div class="prog"><span>${esc(t('v')[g.v][0])}</span><span>${isSlot(g.v)?t('piece'):t('turn')} ${x.k+1} ${t('of')} ${g.total}</span></div>`;
   if(!m.order.includes(E.me))return `${prog}<div class="paper pass"><p class="lbl">${o('lateJoin')}</p></div><div class="acts">${leave}</div>`;
   if(!x.mine){const key=`${m.round}_${x.k}`;if(g.fam&&E.sugKey!==key){E.sugKey=key;E.sug=sugg(g);g.sug=E.sug;}return vTurn(g,nameOf(E.me))+err;}
-  return `${prog}<div class="paper pass">${'<div class="fold"></div>'.repeat(Math.min(x.k+1,6))}<div class="hand">${o('sent')}</div></div><p class="hint">${o('bWait')}: <b>${esc(x.miss.map(nameOf).join(', '))}</b></p>${err}${host?`<div class="acts"><button class="btn ghost" data-act="ofill">${o('sheetFill')}</button></div>`:''}`;}
+  return `${prog}<div class="paper pass">${'<div class="fold"></div>'.repeat(Math.min(x.k+1,6))}<div class="hand" style="font-size:clamp(28px,8vw,40px)">${o('sent')}</div></div><p class="hint">${o('bWait')}: <b>${esc(x.miss.map(nameOf).join(', '))}</b></p>${err}${host?`<div class="acts"><button class="btn ghost" data-act="ofill">${o('sheetFill')}</button></div>`:''}`;}
 async function pTurn(text){const E=S.on,m=E.meta,x=pState();if(E.sending||x.end||x.mine||!m.order.includes(E.me))return;E.sending=true;E.err='';
   const d={round:m.round||0,s:x.sheet,i:x.k,p:E.me,text};
   if(await wr(E.db.doc(`rooms/${E.code}/turns/${pId(d)}`).set(d))){E.turns=[...E.turns.filter(y=>!(y.round===d.round&&y.s===d.s&&y.i===d.i)),d];E.sending=false;render();window.scrollTo(0,0);}else E.sending=false;}
