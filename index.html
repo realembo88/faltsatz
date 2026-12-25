@@ -157,6 +157,11 @@ button.opt{cursor:pointer}
 .winner{text-align:center;background:var(--hl);color:var(--ink);border-radius:18px;padding:16px 18px 18px;margin-bottom:14px}
 .winner .cup{display:block;font-size:58px;line-height:1.15}
 .winner .fam{background:none;border:0;padding:0;margin:0;font:800 clamp(22px,6.5vw,30px)/1.2 Figtree,sans-serif;overflow-wrap:anywhere}
+.yay{width:fit-content;margin:0 auto 14px;background:var(--hl);color:var(--ink);border-radius:999px;padding:7px 20px;font:800 20px/1.3 Figtree,sans-serif}
+.go.show>.yay{animation:pop .5s ease-out 1.5s backwards}
+.acts.stick{position:sticky;bottom:12px;z-index:2}
+.acts.stick .btn{flex:1;box-shadow:0 4px 18px rgba(10,16,60,.45)}
+.acts.stick .btn[disabled]{opacity:1;background:#5d6bc4;color:#fff}
 .party{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 /* Übergänge: #app bekommt die Klasse nur beim Wechsel der Ansicht, nicht bei jeder Aktualisierung */
 @keyframes in{from{opacity:0;transform:translateY(18px)}}
@@ -237,9 +242,9 @@ waitHost:'Warte, bis der Gastgeber das Spiel startet.',startGame:'Spiel starten'
 newRound:'Neue Runde',toLobby:'Zurück zur Lobby',leave:'Raum verlassen',writeErr:'Speichern hat nicht geklappt. Bitte Internet prüfen.',slow:'Keine Verbindung zum Raum. Prüfe das Internet.',
 lateJoin:'Die Runde läuft schon. Du bist ab der nächsten Runde dabei.',players:'Im Raum',hostSets:'Einstellungen legt der Gastgeber fest:',nextSoon:'Der Gastgeber startet gleich die nächste Runde.',
 bLocal:'Bluff spielt ihr im Online-Raum: Jeder tippt und stimmt am eigenen Handy ab.',bGo:'Zum Online-Raum',bNeed3:'Für Bluff braucht ihr mindestens drei Spieler.',bKid:'Bluff gibt es noch nicht als Familienrunde. Bitte „Kind“ ausschalten oder eine andere Variante wählen.',
-bQs:'Durchgänge pro Runde',bCat:'Kategorie',bCats:['Gemischt','Wörter','Storys','Ja/Nein','Schätzen'],bJ:'Ja oder Nein?',bS:'Schätzfrage',bJv:'Was stimmt?',bRight:'Richtig getippt',bNoneR:'Niemand lag richtig.',bNum:'Deine Schätzung',bNumSend:'Schätzung abgeben',bNumErr:'Bitte nur eine Zahl eingeben, zum Beispiel 1500.',bForceS:'Ohne die Fehlenden auflösen',bYes:'Ja',bNo:'Nein',bGuess:'Eure Schätzungen',bNoneG:'Niemand hat das getippt.',bRules:'Bluffen: 2 Punkte für die echte Antwort, 1 Punkt für jeden, der auf deinen Bluff hereinfällt. Ja/Nein: 1 Punkt. Schätzen: 2 Punkte für den nächsten Tipp, 3 für einen Volltreffer.',
+bQs:'Durchgänge pro Runde',bCat:'Kategorie',bCats:['Gemischt','Wörter','Storys','Ja/Nein','Schätzen'],bJ:'Ja oder Nein?',bS:'Schätzfrage',bJv:'Was stimmt?',bRight:'Richtig getippt',bNoneR:'Niemand lag richtig.',bNum:'Deine Schätzung',bNumSend:'Schätzung abgeben',bNumErr:'Bitte nur eine Zahl eingeben, zum Beispiel 1500.',bForceS:'Ohne die Fehlenden auflösen',bYes:'Ja',bNo:'Nein',bGuess:'Eure Schätzungen',bNoneG:'Niemand hat das getippt.',bRules:'Bluffen: 3 Punkte für die echte Antwort, 1 Punkt für jeden, der auf deinen Bluff hereinfällt. Ja/Nein: 2 Punkte. Schätzen: 2 Punkte für den nächsten Tipp, 4 für einen Volltreffer.',bYay:'Richtig!',bHit:'Volltreffer!',
 bW:'Fremdwort',bG:'Unglaubliche Geschichte',bQ:'Frage',bMean:'Was bedeutet das?',bWrite:'Deine erfundene Antwort',bSend:'Bluff abgeben',bTruth:'Das ist zu nah an der echten Antwort. Erfinde bitte etwas anderes.',
-bWait:'Warten auf',bVote:'Welche Antwort ist echt?',bVoteHint:'Tipp eine Antwort an. Du kannst wechseln, bis alle abgestimmt haben.',bOwn:'Dein Bluff',bSwap:'Andere Frage',bForceA:'Ohne die Fehlenden abstimmen',bForceV:'Ohne die Fehlenden auflösen',
+bWait:'Warten auf',bVote:'Welche Antwort ist echt?',bVoteHint:'Wähle eine Antwort und bestätige sie.',bOk:'Auswahl bestätigen',bOkd:'Bestätigt. Du kannst noch wechseln, bis alle bestätigt haben.',bNew:'Neue Auswahl noch nicht bestätigt. Bis dahin zählt die bisherige.',bEdit:'Antwort ändern',bOwn:'Dein Bluff',bSwap:'Andere Frage',bForceA:'Ohne die Fehlenden abstimmen',bForceV:'Ohne die Fehlenden auflösen',
 bReal:'Die echte Antwort',bBy:'Erfunden von',bFor:'Getippt von',bNone:'Niemand ist darauf hereingefallen.',bNoneT:'Niemand hat sie gefunden.',bScore:'Punktestand',bNext:'Nächste Frage',bFinal:'Zum Endstand',bEnd:'Endstand',bBest:'Bester Bluff',bPts:n=>n===1?'1 Punkt':n+' Punkte',bWin:(n,p,m)=>`${n} ${m?'gewinnen':'gewinnt'} mit ${p.replace('Punkte','Punkten')}.`,bHost:'Der Gastgeber macht gleich weiter.',bRun:'Die Runde läuft gerade.'},
 en:{local:'One phone',online:'Online room',myName:'Your name',kidMe:'I am a kid',create:'Create room',join:'Join',code:'Room code',orJoin:'Or join a room',connecting:'Connecting to the room …',
 history:'Earlier rounds in this room',noDb:'Online mode is not set up yet: the Supabase address and key are missing.',notFound:'This room does not exist. Please check the code.',needName:'Please enter your name first.',
@@ -248,9 +253,9 @@ waitHost:'Waiting for the host to start the game.',startGame:'Start game',need2:
 newRound:'New round',toLobby:'Back to lobby',leave:'Leave room',writeErr:'Saving failed. Please check the internet.',slow:'No connection to the room. Check the internet.',
 lateJoin:'This round is already running. You will join from the next round.',players:'In the room',hostSets:'The host sets these:',nextSoon:'The host will start the next round shortly.',
 bLocal:'Bluff is played in the online room: everyone types and votes on their own phone. The questions are in German for now.',bGo:'Go to online room',bNeed3:'Bluff needs at least three players.',bKid:'Bluff has no family round yet. Please switch off “Kid” or choose another game.',
-bQs:'Questions per round',bCat:'Category',bCats:['Mixed','Words','Stories','Yes/no','Estimate'],bJ:'Yes or no?',bS:'Estimate',bJv:'What is true?',bRight:'Correct',bNoneR:'Nobody got it right.',bNum:'Your estimate',bNumSend:'Submit estimate',bNumErr:'Please enter a number only, for example 1500.',bForceS:'Reveal without the missing players',bYes:'Yes',bNo:'No',bGuess:'Your estimates',bNoneG:'Nobody picked this.',bRules:'Bluffing: 2 points for the real answer, 1 point for everyone who falls for your bluff. Yes/no: 1 point. Estimates: 2 points for the closest, 3 for an exact hit.',
+bQs:'Questions per round',bCat:'Category',bCats:['Mixed','Words','Stories','Yes/no','Estimate'],bJ:'Yes or no?',bS:'Estimate',bJv:'What is true?',bRight:'Correct',bNoneR:'Nobody got it right.',bNum:'Your estimate',bNumSend:'Submit estimate',bNumErr:'Please enter a number only, for example 1500.',bForceS:'Reveal without the missing players',bYes:'Yes',bNo:'No',bGuess:'Your estimates',bNoneG:'Nobody picked this.',bRules:'Bluffing: 3 points for the real answer, 1 point for everyone who falls for your bluff. Yes/no: 2 points. Estimates: 2 points for the closest, 4 for an exact hit.',bYay:'Correct!',bHit:'Spot on!',
 bW:'Rare word',bG:'Unbelievable story',bQ:'Question',bMean:'What does it mean?',bWrite:'Your invented answer',bSend:'Submit bluff',bTruth:'That is too close to the real answer. Please invent something else.',
-bWait:'Waiting for',bVote:'Which answer is real?',bVoteHint:'Tap an answer. You can change it until everyone has voted.',bOwn:'Your bluff',bSwap:'Other question',bForceA:'Vote without the missing players',bForceV:'Reveal without the missing players',
+bWait:'Waiting for',bVote:'Which answer is real?',bVoteHint:'Pick an answer and confirm it.',bOk:'Confirm choice',bOkd:'Confirmed. You can still switch until everyone has confirmed.',bNew:'New choice not confirmed yet. Until then your previous one counts.',bEdit:'Edit answer',bOwn:'Your bluff',bSwap:'Other question',bForceA:'Vote without the missing players',bForceV:'Reveal without the missing players',
 bReal:'The real answer',bBy:'Invented by',bFor:'Picked by',bNone:'Nobody fell for it.',bNoneT:'Nobody found it.',bScore:'Score',bNext:'Next question',bFinal:'To the final score',bEnd:'Final score',bBest:'Best bluff',bPts:n=>n===1?'1 point':n+' points',bWin:(n,p,m)=>`${n} ${m?'win':'wins'} with ${p}.`,bHost:'The host will continue shortly.',bRun:'A round is running.'}
 };
 /* ---------- Bluff: Begriffe (w) und Geschichten (g), je [Frage, echte Antwort];
@@ -331,7 +336,7 @@ function vTurn(g,name){const L=T[g.lang],n=g.turns.length,prev=g.turns[n-1];
   const ctx=n===0?`<p class="lbl">${t('first')}</p>`:`${'<div class="fold"></div>'.repeat(Math.min(hidden,6))}${hidden?`<p class="folded">${t('foldedN')(hidden)}</p>`:''}${seen?`<p class="lbl">${t('seen')}</p><div class="hand">${esc(seen)}</div>`:''}`;
   const head=`<p class="lbl">${g.v==='chain'?'':t('wanted')}</p><p class="slot">${esc(slot)}${hint?` · ${esc(hint)}`:''}</p>${ex?`<p class="ex">${t('eg')} <b>${esc(ex)}</b></p>`:''}`;
   const inp=g.fam?`<p class="lbl">${t('pick')}</p><div class="chips">${g.sug.map((w,i)=>`<button class="chip" data-act="chip" data-i="${i}">${esc(w)}</button>`).join('')}</div><div class="acts"><button class="btn ghost" data-act="reroll">${t('more')}</button></div>`
-   :`<form id="f"><input class="write" id="w" maxlength="${max}" autocomplete="off" aria-label="${esc(slot)}" enterkeyhint="done"><p class="err" id="err"></p><div class="acts"><button class="btn main" type="submit">${t('fold')}</button></div></form>`;
+   :`<form id="f"><input class="write" id="w" maxlength="${max}" autocomplete="off" lang="${g.lang}" spellcheck="true" autocorrect="on" aria-label="${esc(slot)}" enterkeyhint="done"><p class="err" id="err"></p><div class="acts"><button class="btn main" type="submit">${t('fold')}</button></div></form>`;
   return `<div class="prog"><span>${esc(name)}</span><span>${isSlot(g.v)?t('piece'):t('turn')} ${n+1} ${t('of')} ${g.total}</span></div><div class="paper">${ctx}${head}${inp}</div>`;}
 function vReveal(g,nameOf,role){const L=T[g.lang],done=g.reveal>=g.turns.length;
   if(S.big)return `<div class="paper big">${S.noTTS?`<p class="notice">${t('noTTS')}</p>`:''}<p class="story">${esc(story(g))}</p></div><div class="acts"><button class="btn main" data-act="close">${t('close')}</button></div>`;
@@ -436,7 +441,7 @@ function oMeta(patch){const E=S.on;if(E.meta&&E.meta.host===E.me)wr(E.db.doc('ro
 
 /* ---------- Bluff (nur Online-Raum) ----------
    Raum: items = Fragen-IDs der Runde, qi = aktuelle Frage, locks = vom Gastgeber vorzeitig beendete Phasen.
-   Züge: kind 'a' = erfundene Antwort, kind 'v' = Stimme. Die Phase ergibt sich daraus, wer schon abgegeben hat. */
+   Züge: kind 'a' = erfundene Antwort (open = zum Ändern zurückgezogen), kind 'v' = bestätigte Stimme. Die Phase ergibt sich daraus, wer schon abgegeben hat. */
 const bItem=id=>{const x=(BLUFF[id[0]]||[])[+id.slice(1)]||['?','?'];return{cat:id[0],q:x[0],a:x[1],x:x[2]||''};};
 const bFmt=n=>Number(n).toLocaleString(S.lang==='de'?'de-DE':'en-GB',{maximumFractionDigits:2});
 function bNum(s){s=String(s).trim().replace(/\s/g,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(S.lang==='en'&&/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');else s=s.replace(',','.');return/^\d{1,15}(\.\d+)?$/.test(s)?Number(s):null;}
@@ -450,21 +455,21 @@ function bPick(n,cat,used,not){
   return mix(out);}
 function bAt(i){const E=S.on,m=E.meta,r=m.round||0,id=m.items[i],key=r+'_'+id,lock=(m.locks||{})[key]||{},it=bItem(id),order=m.order||[];
   const T_=E.turns.filter(x=>x.round===r&&x.it===id&&order.includes(x.p));
-  const ans=T_.filter(x=>x.kind==='a'&&(!lock.a||lock.a.includes(x.p))).sort((a,b)=>a.p<b.p?-1:1);
+  const ans=T_.filter(x=>x.kind==='a'&&!x.open&&(!lock.a||lock.a.includes(x.p))).sort((a,b)=>a.p<b.p?-1:1);
   const aDone=ans.map(x=>x.p),yn=it.cat==='j',est=it.cat==='s',voting=yn||!!lock.a||aDone.length>=order.length;
   if(est){const g=ans.map(x=>({p:x.p,n:Number(x.text),d:Math.abs(Number(x.text)-it.a)})).sort((a,b)=>a.d-b.d);
-    return{key,id,it,order,opts:[],guesses:g.map(y=>({...y,pt:y.d===g[0].d?(y.d===0?3:2):0})),stage:voting?'show':'write',done:aDone,mine:T_.find(x=>x.p===E.me&&x.kind==='a')};}
+    return{key,id,it,order,opts:[],guesses:g.map(y=>({...y,pt:y.d===g[0].d?(y.d===0?4:2):0})),stage:voting?'show':'write',done:aDone,mine:T_.find(x=>x.p===E.me&&x.kind==='a'&&!x.open),draft:T_.find(x=>x.p===E.me&&x.kind==='a'&&x.open)?.text};}
   const opts=yn?['Ja','Nein'].map(a=>({id:a,text:a,own:[],real:a===it.a})):[{id:'t',text:it.a,own:[],real:true}];
   if(!yn)for(const x of ans){const same=opts.find(y=>!y.real&&bNorm(y.text)===bNorm(x.text)&&bNorm(x.text));if(same)same.own.push(x.p);else opts.push({id:x.p,text:String(x.text||''),own:[x.p]});}
   if(!yn)opts.sort((a,b)=>bHash(key+a.id)-bHash(key+b.id)); // zufällig, aber auf allen Handys gleich
   const votes=voting?T_.filter(x=>x.kind==='v'&&(!lock.v||lock.v.includes(x.p))&&opts.some(y=>y.id===x.c&&!y.own.includes(x.p))):[];
   for(const y of opts)y.by=votes.filter(x=>x.c===y.id).map(x=>x.p);
   const vDone=votes.map(x=>x.p),show=voting&&(!!lock.v||vDone.length>=order.length);
-  return{key,id,it,order,opts,stage:show?'show':voting?'vote':'write',done:voting?vDone:aDone,mine:T_.find(x=>x.p===E.me&&x.kind==='a'),vote:votes.find(x=>x.p===E.me)?.c};}
+  return{key,id,it,order,opts,stage:show?'show':voting?'vote':'write',done:voting?vDone:aDone,mine:T_.find(x=>x.p===E.me&&x.kind==='a'&&!x.open),draft:T_.find(x=>x.p===E.me&&x.kind==='a'&&x.open)?.text,vote:votes.find(x=>x.p===E.me)?.c};}
 const bState=()=>bAt(S.on.meta.qi||0);
 function bScore(n){const m=S.on.meta,sc={},d={};let best=null;for(const p of m.order)sc[p]=d[p]=0;
   for(let i=0;i<n;i++){const x=bAt(i);for(const p of m.order)d[p]=0;for(const g of x.guesses||[])d[g.p]+=g.pt;
-    for(const y of x.opts){if(y.real)for(const p of y.by)d[p]+=x.it.cat==='j'?1:2;else{for(const p of y.own)d[p]+=y.by.length;if(y.own.length&&y.by.length&&(!best||y.by.length>best.n))best={n:y.by.length,text:y.text,own:y.own,q:x.it.q};}}
+    for(const y of x.opts){if(y.real)for(const p of y.by)d[p]+=x.it.cat==='j'?2:3;else{for(const p of y.own)d[p]+=y.by.length;if(y.own.length&&y.by.length&&(!best||y.by.length>best.n))best={n:y.by.length,text:y.text,own:y.own,q:x.it.q};}}
     for(const p of m.order)sc[p]+=d[p];}
   return{sc,d,best,rank:m.order.slice().sort((a,b)=>sc[b]-sc[a])};}
 const bNames=ids=>ids.map(nameOf).join(', ');
@@ -478,7 +483,7 @@ function bStart(ids){const E=S.on,m=E.meta;
   E.err='';window.scrollTo(0,0);
   oMeta({history:histWith(),status:'play',round:(m.round||0)+1,order:ids,items,qi:0,used:[...used.filter(x=>!items.includes(x)),...items].slice(-130),locks:{},fam:false,total:0,reveal:0});}
 async function bWrite(kind,data){const E=S.on,m=E.meta,x=bState();if(E.sending||!x.order.includes(E.me))return;
-  if(kind==='a'?x.stage!=='write'||x.mine:x.stage!=='vote'||x.vote===data.c)return;
+  if(kind==='a'?x.stage!=='write'||!!x.mine!==!!data.open:x.stage!=='vote'||x.vote===data.c)return;
   E.sending=true;E.err='';const id=`${x.key}_${kind}_${E.me}`,doc={round:m.round||0,it:x.id,i:m.qi||0,kind,p:E.me,...data};
   if(await wr(E.db.doc(`rooms/${E.code}/turns/${id}`).set(doc))){E.turns=[...E.turns.filter(y=>!(y.round===doc.round&&y.it===doc.it&&y.kind===kind&&y.p===E.me)),doc];E.sending=false;render();if(kind==='a')window.scrollTo(0,0);}
   else E.sending=false;}
@@ -499,18 +504,18 @@ function vBluff(){const E=S.on,m=E.meta,host=m.host===E.me,n=m.items.length,qi=m
   const swap=host&&!(m.set?.cat===4&&n>=BLUFF.s.length)?`<button class="btn ghost" data-act="bswap">${o('bSwap')}</button>`:'',est=x.it.cat==='s',yn=x.it.cat==='j',jt=y=>yn?o(y.id==='Ja'?'bYes':'bNo'):y.text;
   if(x.stage==='write'){
     if(!inG)return `${head}<div class="paper">${q}</div><p class="hint">${o('lateJoin')}</p><div class="acts">${leave}</div>`;
-    if(!x.mine&&est)return `${head}<div class="paper">${q}<form id="f"><div class="num"><input class="write" id="w" data-k="${x.key}" inputmode="decimal" maxlength="20" autocomplete="off" placeholder="…" aria-label="${o('bNum')}"><span lang="de">${esc(x.it.x)}</span></div><p class="err" id="err"></p><div class="acts"><button class="btn main" type="submit">${o('bNumSend')}</button>${swap}</div></form></div>${err}`;
-    if(!x.mine)return `${head}<div class="paper">${q}<form id="f"><textarea class="write" id="w" data-k="${x.key}" rows="3" maxlength="140" autocomplete="off" placeholder="…" aria-label="${o('bWrite')}"></textarea><p class="err" id="err"></p><div class="acts"><button class="btn main" type="submit">${o('bSend')}</button>${swap}</div></form></div>${err}`;
-    return `${head}<div class="paper">${q}<p class="lbl">${o(est?'bNum':'bOwn')}</p><div class="hand">${est?esc(bFmt(x.mine.text)+' '+x.it.x):esc(x.mine.text)}</div></div>${wait}${err}${host?`<div class="acts">${x.done.length>=2?`<button class="btn ghost" data-act="bforce">${o(est?'bForceS':'bForceA')}</button>`:''}${swap}</div>`:''}`;}
-  if(x.stage==='vote'){
-    return `${head}<div class="paper">${q}</div><h3>${o(yn?'bJv':'bVote')}</h3><p class="hint">${inG?o('bVoteHint'):o('lateJoin')}</p>
-    <div class="opts${yn?' two':''}" lang="de">${x.opts.map((y,i)=>{const own=y.own.includes(E.me);return `<button class="opt" style="--i:${i}" data-act="bvote" data-c="${esc(y.id)}" aria-pressed="${x.vote===y.id}"${own||!inG?' disabled':''}>${esc(jt(y))}${own?`<small>${o('bOwn')}</small>`:''}</button>`;}).join('')}</div>
-    ${x.vote||!inG?wait:''}${err}${host&&(x.vote||yn)?`<div class="acts">${x.vote?`<button class="btn ghost" data-act="bforce">${o('bForceV')}</button>`:''}${yn?swap:''}</div>`:''}`;}
-  const s=bScore(qi+1),score=`<h3 class="sc">${o('bScore')}</h3>${bRank(s,true)}`;
+    if(!x.mine&&est)return `${head}<div class="paper">${q}<form id="f"><div class="num"><input class="write" id="w" data-k="${x.key}" inputmode="decimal" maxlength="20" autocomplete="off" placeholder="…" aria-label="${o('bNum')}" value="${esc(x.draft?bFmt(x.draft):'')}"><span lang="de">${esc(x.it.x)}</span></div><p class="err" id="err"></p><div class="acts"><button class="btn main" type="submit">${o('bNumSend')}</button>${swap}</div></form></div>${err}`;
+    if(!x.mine)return `${head}<div class="paper">${q}<form id="f"><textarea class="write" id="w" data-k="${x.key}" rows="3" maxlength="140" lang="de" spellcheck="true" autocorrect="on" autocapitalize="sentences" placeholder="…" aria-label="${o('bWrite')}">${esc(x.draft||'')}</textarea><p class="err" id="err"></p><div class="acts"><button class="btn main" type="submit">${o('bSend')}</button>${swap}</div></form></div>${err}`;
+    return `${head}<div class="paper">${q}<p class="lbl">${o(est?'bNum':'bOwn')}</p><div class="hand">${est?esc(bFmt(x.mine.text)+' '+x.it.x):esc(x.mine.text)}</div></div>${wait}${err}<div class="acts"><button class="btn main" data-act="bedit">${o('bEdit')}</button>${host?`${x.done.length>=2?`<button class="btn ghost" data-act="bforce">${o(est?'bForceS':'bForceA')}</button>`:''}${swap}`:''}</div>`;}
+  if(x.stage==='vote'){const pick=E.pick?.k===x.key?E.pick.c:x.vote,neu=!!pick&&pick!==x.vote;
+    return `${head}<div class="paper">${q}</div><h3>${o(yn?'bJv':'bVote')}</h3><p class="hint">${!inG?o('lateJoin'):!x.vote?o('bVoteHint'):neu?o('bNew'):o('bOkd')}</p>
+    <div class="opts${yn?' two':''}" lang="de">${x.opts.map((y,i)=>{const own=y.own.includes(E.me);return `<button class="opt" style="--i:${i}" data-act="bvote" data-c="${esc(y.id)}" aria-pressed="${pick===y.id}"${own||!inG?' disabled':''}>${esc(jt(y))}${own?`<small>${o('bOwn')}</small>`:''}</button>`;}).join('')}</div>
+    ${inG&&(!x.vote||neu)?`<div class="acts stick"><button class="btn main" data-act="bok"${neu?'':' disabled'}>${o('bOk')}</button></div>`:''}${x.vote||!inG?wait:''}${err}${host&&(x.vote||yn)?`<div class="acts">${x.vote?`<button class="btn ghost" data-act="bforce">${o('bForceV')}</button>`:''}${yn?swap:''}</div>`:''}`;}
+  const s=bScore(qi+1),score=`<h3 class="sc">${o('bScore')}</h3>${bRank(s,true)}`,hit=x.guesses?.some(g=>g.p===E.me&&g.d===0)?[o('bHit'),4]:x.opts.some(y=>y.real&&y.by.includes(E.me))?[o('bYay'),yn?2:3]:null,yay=hit?`<div class="yay">⭐ ${hit[0]} +${hit[1]}</div>`:'';
   const foot=`${err}<div class="acts">${host?`<button class="btn main" data-act="bnext">${qi+1<n?o('bNext'):o('bFinal')}</button>`:`<p class="hint">${o('bHost')}</p>`}</div>`;
-  if(est)return `${head}${score}<div class="paper">${q}</div><div class="opts"><div class="opt true">${esc(bFmt(x.it.a)+' '+x.it.x)}<small>${o('bReal')}</small></div></div><h3>${o('bGuess')}</h3><div class="opts" style="margin-top:0">${x.guesses.map((g,i)=>`<div class="opt${g.pt?' near':''}" style="--i:${i+1}">${esc(bFmt(g.n))}<small>${esc(nameOf(g.p))}${g.pt?` · +${g.pt}`:''}</small></div>`).join('')}</div>${foot}`;
+  if(est)return `${head}${score}${yay}<div class="paper">${q}</div><div class="opts"><div class="opt true">${esc(bFmt(x.it.a)+' '+x.it.x)}<small>${o('bReal')}</small></div></div><h3>${o('bGuess')}</h3><div class="opts" style="margin-top:0">${x.guesses.map((g,i)=>`<div class="opt${g.pt?' near':''}" style="--i:${i+1}">${esc(bFmt(g.n))}<small>${esc(nameOf(g.p))}${g.pt?` · +${g.pt}`:''}</small></div>`).join('')}</div>${foot}`;
   // Gleiche Reihenfolge wie bei der Abstimmung, die echte Antwort ist nur farbig markiert.
-  return `${head}${score}<div class="paper">${q}</div><div class="opts" lang="de">${x.opts.map((y,i)=>{const at=`style="--i:${i}"`,by=esc(bNames(y.by));
+  return `${head}${score}${yay}<div class="paper">${q}</div><div class="opts" lang="de">${x.opts.map((y,i)=>{const at=`style="--i:${i}"`,by=esc(bNames(y.by));
     if(yn)return `<div class="opt${y.real?' true':''}" ${at}>${esc(jt(y))}${y.real?`<small lang="de">${esc(x.it.x)}</small>`:''}<small>${y.by.length?`${o(y.real?'bRight':'bFor')}${y.real?':':''} ${by}`:o(y.real?'bNoneR':'bNoneG')}</small></div>`;
     return y.real?`<div class="opt true" ${at}>${esc(y.text)}<small>${o('bReal')} · ${y.by.length?`${o('bFor')} ${by}`:o('bNoneT')}</small></div>`:`<div class="opt" ${at}>${esc(y.text)}<small>${o('bBy')} ${esc(bNames(y.own))} · ${y.by.length?`${o('bFor')} ${by}`:o('bNone')}</small></div>`;}).join('')}</div>${foot}`;}
 
@@ -543,7 +548,7 @@ function render(){header();
   const[sc,kind]=sceneNow(),neu=scene!==null&&sc!==scene;scene=sc;app.className=neu?('go '+kind).trim():'';
   last=html;app.innerHTML=html;
   if(neu){document.querySelector('.party')?.remove();if(kind==='win'){const s=bScore(S.on.meta.items.length);if(s.sc[s.rank[0]]>0)confetti(700+s.rank.length*350);}}
-  const w=document.getElementById('w');if(w){if(keep&&w.dataset.k===ok)w.value=keep;w.focus();}
+  const w=document.getElementById('w');if(w){if(keep&&w.dataset.k===ok)w.value=keep;w.focus();try{w.setSelectionRange(w.value.length,w.value.length);}catch(e){}}
   // Bei Auflösung und neuer Frage nach oben, damit Punktestand und Frage sichtbar sind.
   const m=S.screen==='online'&&S.on.meta,pos=m&&m.v==='bluff'&&m.status==='play'?`${m.round}_${m.qi}_${(m.qi||0)<m.items.length&&bState().stage==='show'}`:'';
   if(pos!==bSeen){bSeen=pos;if(pos)window.scrollTo(0,0);}}
@@ -600,7 +605,9 @@ app.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b|
   else if(a==='oset'){const k=b.dataset.k;oMeta({set:{[k]:k==='names'?b.dataset.r==='1':+b.dataset.r}});}
   else if(a==='onext'){const m=S.on.meta;oMeta({reveal:(m.reveal||0)+1});}
   else if(a==='oall')oMeta({reveal:onG().turns.length});
-  else if(a==='bvote')bWrite('v',{c:b.dataset.c});
+  else if(a==='bvote'){S.on.pick={k:bState().key,c:b.dataset.c};render();}
+  else if(a==='bok'){const x=bState(),p=S.on.pick;if(p&&p.k===x.key)bWrite('v',{c:p.c});}
+  else if(a==='bedit'){const x=bState();if(x.mine)bWrite('a',{text:x.mine.text,open:true});}
   else if(a==='bforce'){const x=bState();if(x.stage==='write'&&x.done.length>=2)oMeta({locks:{[x.key]:{a:x.done}}});else if(x.stage==='vote'&&x.done.length)oMeta({locks:{[x.key]:{v:x.done}}});}
   else if(a==='bswap'){const m=S.on.meta,x=bState();if(x.stage==='write'||(x.it.cat==='j'&&x.stage==='vote')){const its=m.items.slice();const [n]=bPick(1,m.set?.cat||0,[...(m.used||[]),...its],its);if(n){its[m.qi]=n;oMeta({items:its});}}}
   else if(a==='bnext'){const x=bState();if(x.stage==='show')oMeta({qi:(S.on.meta.qi||0)+1});}
