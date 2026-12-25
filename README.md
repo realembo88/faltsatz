@@ -3,7 +3,7 @@
 Partyspiel nach dem Faltpapier-Prinzip (Cadavre exquis): Reihum schreibt jeder einen Baustein, ohne den ganzen Text zu sehen. Am Ende wird der Faltsatz aufgedeckt.
 
 - **Ein Handy:** Alle spielen an einem Gerät und reichen es weiter.
-- **Online-Raum:** Jeder spielt am eigenen Gerät. Einer erstellt einen Raum, die anderen treten mit dem 4-stelligen Code bei. Kein Konto nötig.
+- **Online-Raum:** Jeder spielt am eigenen Gerät. Einer erstellt einen Raum, die anderen treten mit dem 4-stelligen Code bei. Kein Konto nötig. Mit „Für jeden einer“ schreiben alle gleichzeitig, und am Ende gibt es so viele Sätze wie Spieler.
 
 ## Variante Bluff
 
